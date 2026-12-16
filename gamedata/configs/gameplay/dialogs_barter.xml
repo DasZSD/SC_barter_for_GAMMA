@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<!--
+	Barter dialogs.
+
+	barter_dialog           entry point at the five safe-zone traders, opens the
+	                        tabbed barter window (barter_ui.script)
+	barter_exchange_dialog  entry point at the Yanov scientists, converts
+	                        artefacts into quest tokens (barter_exchange.script)
+
+	The dialogs are attached to the NPCs at runtime by modxml_barter.script via
+	the on_specific_character_dialog_list callback, so no character_desc_*.xml
+	has to be overridden.
+
+	Phrase 0 is the line shown in the NPC's dialog menu; the child phrases of
+	phrase 1 are the player's replies.
+-->
+<game_dialogs>
+
+	<!-- ==================================================================
+	     barter window
+	     ================================================================== -->
+	<dialog id="barter_dialog">
+		<phrase_list>
+			<phrase id="0">
+				<text>st_barter_dlg_hello</text>
+				<next>1</next>
+			</phrase>
+			<phrase id="1">
+				<text>st_barter_dlg_intro</text>
+				<next>2</next>
+				<next>3</next>
+				<next>9</next>
+			</phrase>
+			<phrase id="2">
+				<text>st_barter_dlg_open</text>
+				<action>barter_dialogs.open_window</action>
+			</phrase>
+			<phrase id="3">
+				<text>st_barter_dlg_how</text>
+				<next>4</next>
+				<next>9</next>
+			</phrase>
+			<phrase id="4">
+				<text>st_barter_dlg_how_text</text>
+				<next>2</next>
+				<next>9</next>
+			</phrase>
+			<phrase id="9">
+				<text>st_barter_dlg_exit</text>
+			</phrase>
+		</phrase_list>
+	</dialog>
+
+	<!-- ==================================================================
+	     artefact exchange (Yanov scientists)
+	     ================================================================== -->
+	<dialog id="barter_exchange_dialog">
+		<phrase_list>
+			<phrase id="0">
+				<text>st_barter_ex_dlg_hello</text>
+				<next>1</next>
+			</phrase>
+			<phrase id="1">
+				<text>st_barter_ex_dlg_intro</text>
+				<next>2</next>
+				<next>3</next>
+				<next>4</next>
+				<next>5</next>
+				<next>9</next>
+			</phrase>
+			<phrase id="2">
+				<text>st_barter_ex_dlg_novice</text>
+				<action>barter_exchange.convert_novice</action>
+			</phrase>
+			<phrase id="3">
+				<text>st_barter_ex_dlg_experienced</text>
+				<action>barter_exchange.convert_experienced</action>
+			</phrase>
+			<phrase id="4">
+				<text>st_barter_ex_dlg_veteran</text>
+				<action>barter_exchange.convert_veteran</action>
+			</phrase>
+			<phrase id="5">
+				<text>st_barter_ex_dlg_how</text>
+				<next>6</next>
+				<next>9</next>
+			</phrase>
+			<phrase id="6">
+				<text>st_barter_ex_dlg_how_text</text>
+				<next>2</next>
+				<next>9</next>
+			</phrase>
+			<phrase id="9">
+				<text>st_barter_ex_dlg_exit</text>
+			</phrase>
+		</phrase_list>
+	</dialog>
+
+</game_dialogs>

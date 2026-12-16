@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<!-- Tiered barter - English -->
+	<string id="st_barter_menu_title">
+		<text>Barter</text>
+	</string>
+	<string id="st_barter_class_pistol">
+		<text>Pistols</text>
+	</string>
+	<string id="st_barter_class_smg">
+		<text>SMG</text>
+	</string>
+	<string id="st_barter_class_rifle">
+		<text>Assault Rifles</text>
+	</string>
+	<string id="st_barter_class_shotgun">
+		<text>Shotguns</text>
+	</string>
+	<string id="st_barter_class_sniper">
+		<text>Sniper Rifles</text>
+	</string>
+	<string id="st_barter_class_mg">
+		<text>Machine Guns</text>
+	</string>
+	<string id="st_barter_class_grenade">
+		<text>Grenade Launchers</text>
+	</string>
+	<string id="st_barter_class_melee">
+		<text>Melee</text>
+	</string>
+	<string id="st_barter_class_armor_combat">
+		<text>Combat Armor</text>
+	</string>
+	<string id="st_barter_class_armor_combined">
+		<text>Combined Armor</text>
+	</string>
+	<string id="st_barter_class_armor_scientific">
+		<text>Scientific Suit</text>
+	</string>
+	<string id="st_barter_tier_1">
+		<text>Novice</text>
+	</string>
+	<string id="st_barter_tier_2">
+		<text>Experienced</text>
+	</string>
+	<string id="st_barter_tier_3">
+		<text>Veteran</text>
+	</string>
+	<string id="st_barter_btn_trade">
+		<text>Barter</text>
+	</string>
+	<string id="st_barter_btn_close">
+		<text>Close</text>
+	</string>
+	<string id="st_barter_hint">
+		<text>Pick an offer to see what it costs. Tiers run left to right: Novice, Experienced, Veteran.</text>
+	</string>
+	<string id="st_barter_req_tokens">
+		<text>Tokens</text>
+	</string>
+	<string id="st_barter_req_patches">
+		<text>Faction patches</text>
+	</string>
+	<string id="st_barter_req_parts">
+		<text>Mutant parts</text>
+	</string>
+	<string id="st_barter_req_artifacts">
+		<text>Distinct artifacts</text>
+	</string>
+	<string id="st_barter_msg_no_entry">
+		<text>Pick an offer first.</text>
+	</string>
+	<string id="st_barter_msg_busy">
+		<text>Wait a moment before trading again.</text>
+	</string>
+	<string id="st_barter_msg_missing">
+		<text>You do not have everything this offer needs.</text>
+	</string>
+	<string id="st_barter_msg_failed">
+		<text>The trade failed.</text>
+	</string>
+	<string id="st_barter_msg_ok">
+		<text>Deal.</text>
+	</string>
+	<string id="st_barter_msg_token_award">
+		<text>Quest reward: %d x %s</text>
+	</string>
+	<string id="st_barter_token_novice">
+		<text>Novice Token</text>
+	</string>
+	<string id="st_barter_token_novice_descr">
+		<text>A barter token issued for work done in the southern areas. Accepted at safe-zone traders for basic equipment.</text>
+	</string>
+	<string id="st_barter_token_experienced">
+		<text>Experienced Token</text>
+	</string>
+	<string id="st_barter_token_experienced_descr">
+		<text>A barter token issued for work done in the central areas. Accepted at safe-zone traders for mid-range equipment.</text>
+	</string>
+	<string id="st_barter_token_veteran">
+		<text>Veteran Token</text>
+	</string>
+	<string id="st_barter_token_veteran_descr">
+		<text>A barter token issued for work done in the north. Accepted at safe-zone traders for the best equipment. The Yanov scientists pay it only for crafted artifacts.</text>
+	</string>
+	<string id="st_barter_dlg_hello">
+		<text>Barter?</text>
+	</string>
+	<string id="st_barter_dlg_intro">
+		<text>The goods are not for sale for money, stalker. You pay with tokens, faction patches and mutant parts. The higher the tier, the more it costs.</text>
+	</string>
+	<string id="st_barter_dlg_open">
+		<text>Show me the barter list.</text>
+	</string>
+	<string id="st_barter_dlg_how">
+		<text>How does the barter work?</text>
+	</string>
+	<string id="st_barter_dlg_how_text">
+		<text>Tokens are earned by completing tasks in the right areas: Novice tokens in the south, Experienced in the centre, Veteran in the north. Each tier has its own patches and mutant parts - any patch or part of the correct tier works. Scientific suits also need distinct artifacts.</text>
+	</string>
+	<string id="st_barter_dlg_exit">
+		<text>Not now.</text>
+	</string>
+	<string id="st_barter_ex_dlg_hello">
+		<text>Artifacts?</text>
+	</string>
+	<string id="st_barter_ex_dlg_intro">
+		<text>We can take artifacts off your hands. The tier of the artifact decides the tier of the token you get. Junk artifacts are of no interest to us.</text>
+	</string>
+	<string id="st_barter_ex_dlg_novice">
+		<text>Exchange artifacts for Novice Tokens.</text>
+	</string>
+	<string id="st_barter_ex_dlg_experienced">
+		<text>Exchange artifacts for Experienced Tokens.</text>
+	</string>
+	<string id="st_barter_ex_dlg_veteran">
+		<text>Exchange crafted artifacts for Veteran Tokens.</text>
+	</string>
+	<string id="st_barter_ex_dlg_how">
+		<text>What do you accept?</text>
+	</string>
+	<string id="st_barter_ex_dlg_how_text">
+		<text>Common artifacts give Novice Tokens, rarer ones give Experienced Tokens. Veteran Tokens are paid only for crafted artifacts from the cooker. Junk artifacts are not accepted.</text>
+	</string>
+	<string id="st_barter_ex_dlg_exit">
+		<text>Never mind.</text>
+	</string>
+	<string id="st_barter_ex_msg_none">
+		<text>You have no artifacts I can exchange for these tokens.</text>
+	</string>
+	<string id="st_barter_ex_msg_done">
+		<text>Artifacts exchanged: %d. Received: %d x %s.</text>
+	</string>
+</string_table>

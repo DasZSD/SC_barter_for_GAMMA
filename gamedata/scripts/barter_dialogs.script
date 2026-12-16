@@ -1,0 +1,26 @@
+--[[
+	barter_dialogs.script
+
+	Dialog actions of dialogs_barter.xml.
+
+	open_window() is called from the trader's barter dialog.  It cannot show the
+	window immediately - the dialog UI is still up while the action runs - so it
+	waits until the conversation has closed and then opens barter_ui.
+--]]
+
+--- Action of the "show me the goods" phrase.
+function open_window(first_speaker, second_speaker)
+	if not db.actor then
+		return
+	end
+
+	-- let the engine finish the dialog before a window is put on top of it
+	level.add_call(
+		function()
+			return not db.actor:is_talking()
+		end,
+		function()
+			pcall(barter_ui.open)
+		end
+	)
+end

@@ -1,0 +1,51 @@
+--[[
+	barter_exchange.script
+
+	The Yanov scientists' artefact exchange: raw artefacts are traded for the
+	quest tokens of the matching tier.
+
+	Rules (see items\barter\barter_config.ltx and barter_artifacts.ltx):
+		* the tier of the artefact decides the tier of the token
+		* junk artefacts are not part of barter_artifacts.ltx at all
+		* Veteran tokens are only paid for cooked (crafted) artefacts
+
+	The conversion itself lives in barter_core, this file is the dialog-facing
+	wrapper: it runs the conversion and reports the result to the player.
+--]]
+
+--- Convert one tier of artefacts and report the result.
+--- Returns the message text that was shown, for tests and for the validator.
+function convert_tier(tier)
+	local st = barter_core.ensure_loaded()
+	local def = st.tiers[tier]
+	if not def then
+		return ""
+	end
+
+	local given, used = barter_core.convert_artifacts(tier)
+	local text
+	if used <= 0 then
+		text = game.translate_string("st_barter_ex_msg_none")
+	else
+		text = string.format(game.translate_string("st_barter_ex_msg_done"),
+			used, given, game.translate_string(def.name))
+	end
+
+	-- the tip is cosmetic; never let it break the conversion
+	pcall(function()
+		news_manager.send_tip(db.actor, text, nil, def.token, 6000)
+	end)
+	return text
+end
+
+function convert_novice(first_speaker, second_speaker)
+	return convert_tier(1)
+end
+
+function convert_experienced(first_speaker, second_speaker)
+	return convert_tier(2)
+end
+
+function convert_veteran(first_speaker, second_speaker)
+	return convert_tier(3)
+end

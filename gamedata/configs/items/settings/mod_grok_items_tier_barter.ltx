@@ -1,0 +1,19 @@
+;-- ==========================================================================
+;-- mod_grok_items_tier_barter.ltx
+;-- DLTX patch for items\settings\grok_items_tier.ltx
+;-- ==========================================================================
+;-- treasure_manager.script looks up the stash tier of every section in
+;-- grok_items_tier.ltx (r_float_ex(section, "tier")); tiers 1..5 work as
+;-- multipliers on the kind chance.  The tokens are spread over the three
+;-- barter tiers so low tier stashes carry Novice tokens, mid tier stashes
+;-- Experienced tokens and high tier stashes Veteran tokens.
+;-- ==========================================================================
+
+[barter_token_novice]
+tier = 1
+
+[barter_token_experienced]
+tier = 2
+
+[barter_token_veteran]
+tier = 3

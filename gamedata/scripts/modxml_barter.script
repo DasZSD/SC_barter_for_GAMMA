@@ -1,0 +1,37 @@
+--[[
+	modxml_barter.script
+
+	Gives the five safe-zone traders the barter dialog and the Yanov
+	scientists the artefact exchange dialog.
+
+	The characters are not edited in character_desc_*.xml: DXML's
+	on_specific_character_dialog_list callback hands us the actor dialog list
+	of every specific character right after it has been read, and we append to
+	it.  That keeps this addon free of config overrides - the NPCs that get a
+	dialog are listed in items\barter\barter_config.ltx, [barter_traders].
+
+	DXML (dxml_core.script) calls on_xml_read() once for every modxml_*.script
+	at start-up; that is where the callback is registered.
+
+	Depends on: dxml_core.script (ships with Anomaly Modded Exes / GAMMA).
+--]]
+
+local BARTER_DIALOG   = "barter_dialog"
+local EXCHANGE_DIALOG = "barter_exchange_dialog"
+
+--- Called by DXML once, at start-up.
+function on_xml_read()
+	RegisterScriptCallback("on_specific_character_dialog_list", function(character_id, dialog_list)
+		if not (type(character_id) == "string" and dialog_list) then
+			return
+		end
+
+		-- barter_core reads the character id lists out of barter_config.ltx
+		if barter_core.is_barter_trader(character_id) then
+			dialog_list:add(BARTER_DIALOG)
+		end
+		if barter_core.is_exchange_trader(character_id) then
+			dialog_list:add(EXCHANGE_DIALOG)
+		end
+	end)
+end

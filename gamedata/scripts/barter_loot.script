@@ -1,0 +1,263 @@
+--[[
+	barter_loot.script
+
+	Keeps weapons and armour out of the loot loop so that the barter window is
+	the only way to obtain equipment.
+
+	Three hooks, all installed from on_game_start / actor_on_first_update:
+
+	1. Corpse loot  - death_manager.create_release_item is wrapped: right after
+	                  the stock corpse loot has been rolled, weapons, outfits
+	                  and helmets are released from the corpse and the corpse
+	                  may receive a small token bundle based on the dead
+	                  stalker's rank ([barter_corpse_tokens] in
+	                  items\barter\barter_config.ltx).
+	2. Trader stock - trader_on_restock (fired by GAMMA's trader_autoinject after
+	                  a resupply) and ActorMenu_on_trade_started both strip
+	                  weapons, outfits and helmets from the trader's inventory.
+	3. Stashes      - treasure_manager.try_spawn_treasure is wrapped: a token
+	                  rolled by the stash generator (its chance equals the tool
+	                  chance, see mod_grok_treasure_manager_barter.ltx) is
+	                  expanded into stash_tokens_min..stash_tokens_max tokens.
+
+	All of this is data driven: no item section is named in this file.  Both
+	strip switches can be turned off in [barter_config].
+--]]
+
+local death_manager_wrapped = false
+local processed_corpses = {}   -- npc id -> true, keeps the token roll to one per corpse
+local registered = false
+
+-- --------------------------------------------------------------------------
+-- helpers
+-- --------------------------------------------------------------------------
+local function ini_kind(section)
+	local ok, kind = pcall(function() return ini_sys:r_string_ex(section, "kind") end)
+	return ok and kind or nil
+end
+
+--- True for weapons, outfits and helmets; false for everything else.
+local function is_equipment(item)
+	local ok, res = pcall(function()
+		local cls = item:clsid()
+		if IsWeapon(item, cls) then return true end
+		if IsOutfit(item, cls) then return true end
+		if IsHeadgear(item, cls) then return true end
+		return false
+	end)
+	if ok then return res == true end
+
+	-- fallback when the engine helpers are unavailable: item kind decides
+	local kind = ini_kind(item:section())
+	if not kind then return false end
+	return kind:sub(1, 2) == "w_" or kind:sub(1, 2) == "o_"
+end
+
+--- Remove every weapon / outfit / helmet from ``owner``'s inventory.
+--- Returns how many items were released.
+local function strip_equipment(owner)
+	if not (owner and owner.iterate_inventory) then return 0 end
+
+	local ids = {}
+	local ok_it = pcall(function()
+		owner:iterate_inventory(function(dummy, item)
+			if item then
+				local good, equip = pcall(is_equipment, item)
+				if good and equip then
+					ids[#ids + 1] = item:id()
+				end
+			end
+		end, nil)
+	end)
+	if not ok_it then return 0 end
+
+	local removed = 0
+	for _, id in ipairs(ids) do
+		local se = alife_object(id)
+		if se then
+			local ok = pcall(alife_release, se)
+			if ok then removed = removed + 1 end
+		end
+	end
+	return removed
+end
+
+--- Spawn ``section`` into the inventory of ``owner`` (an NPC, a corpse or a box).
+local function spawn_in_owner(section, owner)
+	if not (section and owner) then return false end
+	local ok = pcall(function()
+		if alife_create_item then
+			alife_create_item(section, owner)
+		else
+			alife():create(section, owner:position(), owner:level_vertex_id(),
+				owner:game_vertex_id(), owner:id())
+		end
+	end)
+	if ok then return true end
+	return (pcall(function()
+		alife():create(section, owner:position(), owner:level_vertex_id(),
+			owner:game_vertex_id(), owner:id())
+	end))
+end
+
+local function rank_name_of(npc)
+	local ok, name = pcall(function() return ranks.get_obj_rank_name(npc) end)
+	if ok and type(name) == "string" and name ~= "" then return name end
+	return nil
+end
+
+local function corpse_was_dropped(npc)
+	local ok, v = pcall(function() return se_load_var(npc:id(), npc:name(), "death_dropped") end)
+	return ok and v == true
+end
+
+-- --------------------------------------------------------------------------
+-- corpse loot
+-- --------------------------------------------------------------------------
+local function on_corpse_looted(npc, first_drop)
+	if not npc then return end
+	local id = npc:id()
+	if processed_corpses[id] then return end
+	processed_corpses[id] = true
+
+	local cfg = barter_core.get_config()
+
+	if cfg.strip_corpse_equipment then
+		strip_equipment(npc)
+	end
+
+	if not first_drop then return end
+
+	local rank = rank_name_of(npc)
+	if not rank then return end
+	local tier = barter_core.corpse_token_roll(rank)
+	if not tier then return end
+
+	local def = barter_core.get_tier(tier)
+	if not (def and def.token) then return end
+
+	local min_n = math.max(1, math.floor(cfg.corpse_tokens_min or 1))
+	local max_n = math.max(min_n, math.floor(cfg.corpse_tokens_max or min_n))
+	local amount = math.random(min_n, max_n)
+	for _ = 1, amount do
+		spawn_in_owner(def.token, npc)
+	end
+end
+
+local function wrap_death_manager()
+	if death_manager_wrapped then return end
+	local dm = rawget(_G, "death_manager")
+	if not (dm and type(dm.create_release_item) == "function") then
+		printf("[barter] death_manager.create_release_item not found, corpse tokens disabled")
+		return
+	end
+	death_manager_wrapped = true
+
+	local orig = dm.create_release_item
+	dm.create_release_item = function(npc, ...)
+		local first_drop = npc and not corpse_was_dropped(npc) or false
+		local res = orig(npc, ...)
+		pcall(on_corpse_looted, npc, first_drop)
+		return res
+	end
+end
+
+-- --------------------------------------------------------------------------
+-- trader stock
+-- --------------------------------------------------------------------------
+local function strip_trader(npc)
+	if not npc then return end
+	local cfg = barter_core.get_config()
+	if not cfg.strip_trader_equipment then return end
+	strip_equipment(npc)
+end
+
+local function on_trader_restock(npc)
+	pcall(strip_trader, npc)
+end
+
+local function on_trade_started()
+	pcall(function()
+		local npc
+		if mob_trade and mob_trade.GetTalkingNpc then
+			npc = mob_trade.GetTalkingNpc()
+		end
+		if npc then strip_trader(npc) end
+	end)
+end
+
+-- --------------------------------------------------------------------------
+-- stashes
+-- --------------------------------------------------------------------------
+--- Count our tokens inside ``box`` and make sure a token that rolled once is
+--- handed out as stash_tokens_min..stash_tokens_max copies.
+local function expand_stash_tokens(box)
+	if not box then return end
+
+	local cfg = barter_core.get_config()
+	local min_n = math.max(1, math.floor(cfg.stash_tokens_min or 2))
+	local max_n = math.max(min_n, math.floor(cfg.stash_tokens_max or min_n))
+	if max_n <= 1 then return end
+
+	local seen = {}
+	local function collect(dummy, item)
+		if not item then return end
+		local section = item:section()
+		if seen[section] then
+			seen[section].count = seen[section].count + 1
+		else
+			seen[section] = { count = 1 }
+		end
+	end
+	-- inventory boxes are not NPCs: they use iterate_inventory_box
+	local ok = pcall(function() box:iterate_inventory_box(collect, box) end)
+	if not ok then
+		pcall(function() box:iterate_inventory(collect, nil) end)
+	end
+
+	-- only token sections matter
+	local tiers = barter_core.get_tiers()
+	for _, tier_def in pairs(tiers) do
+		local token = tier_def.token
+		local rec = token and seen[token]
+		if rec and rec.count > 0 then
+			local target = math.random(min_n, max_n)
+			for _ = rec.count + 1, target do
+				spawn_in_owner(token, box)
+			end
+		end
+	end
+end
+
+local function wrap_treasure_manager()
+	local tm = rawget(_G, "treasure_manager")
+	if not (tm and type(tm.try_spawn_treasure) == "function") then
+		printf("[barter] treasure_manager.try_spawn_treasure not found, stash token bundles disabled")
+		return
+	end
+	local orig = tm.try_spawn_treasure
+	tm.try_spawn_treasure = function(box, ...)
+		local res = orig(box, ...)
+		pcall(expand_stash_tokens, box)
+		return res
+	end
+end
+
+-- --------------------------------------------------------------------------
+-- entry points
+-- --------------------------------------------------------------------------
+local function on_first_update()
+	-- haru_skills / FDDA / co-op all patch death_manager during script load
+	-- or on the first update, so wrap it once the world is live
+	processed_corpses = {}
+	wrap_death_manager()
+end
+
+function on_game_start()
+	if registered then return end
+	registered = true
+	wrap_treasure_manager()
+	RegisterScriptCallback("actor_on_first_update", on_first_update)
+	RegisterScriptCallback("trader_on_restock", on_trader_restock)
+	RegisterScriptCallback("ActorMenu_on_trade_started", on_trade_started)
+end

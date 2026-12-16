@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<!-- Tiered barter - Russian -->
+	<string id="st_barter_menu_title">
+		<text>Бартер</text>
+	</string>
+	<string id="st_barter_class_pistol">
+		<text>Пистолеты</text>
+	</string>
+	<string id="st_barter_class_smg">
+		<text>Пистолеты-пулемёты</text>
+	</string>
+	<string id="st_barter_class_rifle">
+		<text>Автоматы</text>
+	</string>
+	<string id="st_barter_class_shotgun">
+		<text>Дробовики</text>
+	</string>
+	<string id="st_barter_class_sniper">
+		<text>Снайперские винтовки</text>
+	</string>
+	<string id="st_barter_class_mg">
+		<text>Пулемёты</text>
+	</string>
+	<string id="st_barter_class_grenade">
+		<text>Гранатомёты</text>
+	</string>
+	<string id="st_barter_class_melee">
+		<text>Ближний бой</text>
+	</string>
+	<string id="st_barter_class_armor_combat">
+		<text>Боевая броня</text>
+	</string>
+	<string id="st_barter_class_armor_combined">
+		<text>Комбинированная броня</text>
+	</string>
+	<string id="st_barter_class_armor_scientific">
+		<text>Научный костюм</text>
+	</string>
+	<string id="st_barter_tier_1">
+		<text>Новичок</text>
+	</string>
+	<string id="st_barter_tier_2">
+		<text>Опытный</text>
+	</string>
+	<string id="st_barter_tier_3">
+		<text>Ветеран</text>
+	</string>
+	<string id="st_barter_btn_trade">
+		<text>Обменять</text>
+	</string>
+	<string id="st_barter_btn_close">
+		<text>Закрыть</text>
+	</string>
+	<string id="st_barter_hint">
+		<text>Выберите предложение, чтобы увидеть цену. Уровни идут слева направо: Новичок, Опытный, Ветеран.</text>
+	</string>
+	<string id="st_barter_req_tokens">
+		<text>Жетоны</text>
+	</string>
+	<string id="st_barter_req_patches">
+		<text>Нашивки фракций</text>
+	</string>
+	<string id="st_barter_req_parts">
+		<text>Части мутантов</text>
+	</string>
+	<string id="st_barter_req_artifacts">
+		<text>Разные артефакты</text>
+	</string>
+	<string id="st_barter_msg_no_entry">
+		<text>Сначала выберите предложение.</text>
+	</string>
+	<string id="st_barter_msg_busy">
+		<text>Подождите немного перед следующим обменом.</text>
+	</string>
+	<string id="st_barter_msg_missing">
+		<text>У вас нет всего необходимого для этого обмена.</text>
+	</string>
+	<string id="st_barter_msg_failed">
+		<text>Обмен не удался.</text>
+	</string>
+	<string id="st_barter_msg_ok">
+		<text>Договорились.</text>
+	</string>
+	<string id="st_barter_msg_token_award">
+		<text>Награда за задание: %d x %s</text>
+	</string>
+	<string id="st_barter_token_novice">
+		<text>Жетон новичка</text>
+	</string>
+	<string id="st_barter_token_novice_descr">
+		<text>Бартерный жетон за работу в южных районах. Принимается у торговцев на базах в обмен на простое снаряжение.</text>
+	</string>
+	<string id="st_barter_token_experienced">
+		<text>Жетон опытного</text>
+	</string>
+	<string id="st_barter_token_experienced_descr">
+		<text>Бартерный жетон за работу в центральных районах. Принимается у торговцев на базах в обмен на снаряжение среднего уровня.</text>
+	</string>
+	<string id="st_barter_token_veteran">
+		<text>Жетон ветерана</text>
+	</string>
+	<string id="st_barter_token_veteran_descr">
+		<text>Бартерный жетон за работу на севере. Принимается у торговцев на базах в обмен на лучшее снаряжение. Учёные на Янове дают его только за варёные артефакты.</text>
+	</string>
+	<string id="st_barter_dlg_hello">
+		<text>Бартер?</text>
+	</string>
+	<string id="st_barter_dlg_intro">
+		<text>Товар не продаётся за деньги, сталкер. Платить придётся жетонами, нашивками фракций и частями мутантов. Чем выше уровень, тем дороже.</text>
+	</string>
+	<string id="st_barter_dlg_open">
+		<text>Покажи список для обмена.</text>
+	</string>
+	<string id="st_barter_dlg_how">
+		<text>Как работает бартер?</text>
+	</string>
+	<string id="st_barter_dlg_how_text">
+		<text>Жетоны дают за выполненные задания в нужных районах: жетоны новичка на юге, опытного в центре, ветерана на севере. У каждого уровня свои нашивки и части мутантов - подходит любая нашивка или часть нужного уровня. Для научных костюмов ещё нужны разные артефакты.</text>
+	</string>
+	<string id="st_barter_dlg_exit">
+		<text>Не сейчас.</text>
+	</string>
+	<string id="st_barter_ex_dlg_hello">
+		<text>Артефакты?</text>
+	</string>
+	<string id="st_barter_ex_dlg_intro">
+		<text>Артефакты мы готовы взять. Уровень артефакта определяет уровень жетона, который вы получите. Хлам нас не интересует.</text>
+	</string>
+	<string id="st_barter_ex_dlg_novice">
+		<text>Обменять артефакты на жетоны новичка.</text>
+	</string>
+	<string id="st_barter_ex_dlg_experienced">
+		<text>Обменять артефакты на жетоны опытного.</text>
+	</string>
+	<string id="st_barter_ex_dlg_veteran">
+		<text>Обменять варёные артефакты на жетоны ветерана.</text>
+	</string>
+	<string id="st_barter_ex_dlg_how">
+		<text>Что вы принимаете?</text>
+	</string>
+	<string id="st_barter_ex_dlg_how_text">
+		<text>Обычные артефакты дают жетоны новичка, редкие - жетоны опытного. Жетоны ветерана дают только за варёные артефакты из варки. Хлам не принимается.</text>
+	</string>
+	<string id="st_barter_ex_dlg_exit">
+		<text>Забудьте.</text>
+	</string>
+	<string id="st_barter_ex_msg_none">
+		<text>У вас нет артефактов, которые я могу обменять на эти жетоны.</text>
+	</string>
+	<string id="st_barter_ex_msg_done">
+		<text>Обменяно артефактов: %d. Получено: %d x %s.</text>
+	</string>
+</string_table>

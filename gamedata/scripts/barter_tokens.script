@@ -1,0 +1,127 @@
+--[[
+	barter_tokens.script
+
+	Awards quest tokens when a task is completed.
+
+	Tokens are tied to the *place where the objective was completed*, not to the
+	place where the task was accepted or turned in: the tier is looked up from
+	the level the player stands on at the moment the task completes
+	([barter_levels_1] .. [barter_levels_3] in items\barter\barter_config.ltx).
+
+	The amount comes from [barter_config]:
+		tokens_per_task       normal task
+		tokens_per_task_hard  task of high rank
+		hard_task_rank        rank above which a task counts as hard
+
+	A task section may override the amount with `barter_tokens = <n>` in its own
+	LTX section, which is handy for story tasks that should pay more.
+
+	Everything is derived from data; no task id is ever hardcoded here.
+--]]
+
+local registered = false
+
+--- Tokens handed out for one completed task.
+local function reward_for(tsk, id)
+	local cfg = barter_core.get_config()
+
+	-- per task override, read from the task section itself
+	local ini = task_manager and task_manager.task_ini
+	if ini and id then
+		local override
+		pcall(function()
+			override = tonumber(ini:r_string_ex(id, "barter_tokens"))
+		end)
+		if override and override > 0 then
+			return math.floor(override)
+		end
+	end
+
+	-- rank based: only used when the engine exposes the rank, otherwise every
+	-- task pays the normal amount
+	local rank
+	pcall(function()
+		rank = tsk.rank
+	end)
+	if type(rank) == "number" and rank > (cfg.hard_task_rank or 3) then
+		return math.max(1, math.floor(cfg.tokens_per_task_hard or 2))
+	end
+	return math.max(1, math.floor(cfg.tokens_per_task or 1))
+end
+
+--- Last resort tier for a level that is not listed in the config: the level
+--- numbering of Anomaly is north-bound, l01..l04 are south, l05..l09 middle,
+--- l10..l13 north.
+local function fallback_tier(level_name)
+	local n = tostring(level_name)
+	if n:find("^l1[0-3]") or n == "labx8" then
+		return 3
+	end
+	if n:find("^l0[5-9]") then
+		return 2
+	end
+	return 1
+end
+
+local warned_levels = {}
+
+local function tier_for_current_level()
+	local level_name = level.name()
+	local tier = barter_core.tier_for_level(level_name)
+	if not tier then
+		tier = fallback_tier(level_name)
+		if not warned_levels[level_name] then
+			warned_levels[level_name] = true
+			printf("[barter] level '%s' is not in barter_config.ltx, awarding tier %d", level_name, tier)
+		end
+	end
+	return tier, level_name
+end
+
+--- Give the tokens of the current level tier to the actor.
+--- Returns amount, tier (amount is 0 when nothing was given).
+function award_for_current_level(amount)
+	local tier, level_name = tier_for_current_level()
+	local def = barter_core.get_tier(tier)
+	if not (def and def.token) then
+		return 0, tier
+	end
+
+	amount = amount or 1
+	if not barter_core.give_item(def.token, amount) then
+		return 0, tier
+	end
+
+	pcall(function()
+		news_manager.send_tip(db.actor,
+			string.format(game.translate_string("st_barter_msg_token_award"),
+				amount, game.translate_string(def.name)),
+			nil, def.token, 5000)
+	end)
+	return amount, tier
+end
+
+--- actor_on_task_callback(tsk, state, tm, id)
+local function on_task(tsk, state, tm, id)
+	if state ~= task.completed then
+		return
+	end
+	if not (db.actor and level.name()) then
+		return
+	end
+
+	local ok, err = pcall(function()
+		award_for_current_level(reward_for(tsk, id))
+	end)
+	if not ok then
+		printf("[barter] task reward failed: %s", tostring(err))
+	end
+end
+
+function on_game_start()
+	if registered then
+		return
+	end
+	registered = true
+	RegisterScriptCallback("actor_on_task_callback", on_task)
+end

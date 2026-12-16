@@ -1,0 +1,134 @@
+<w>
+	<!--
+	     Barter window: three tier columns, left to right, one class tab
+	     at a time.  1024x768 base resolution, laid out for both 4:3 and 16:9.
+	-->
+	<main x="0" y="0" width="1024" height="768"/>
+
+	<background x="62" y="52" width="900" height="664" stretch="1">
+		<texture>ui_inGame2_hint_wnd_main_window</texture>
+	</background>
+
+	<caption x="82" y="64" width="860" height="28">
+		<text font="graffiti22" r="220" g="220" b="220" a="255" align="c" vert_align="c">st_barter_menu_title</text>
+	</caption>
+
+	<token_line x="82" y="94" width="860" height="20">
+		<text font="letterica16" r="170" g="200" b="170" a="255" align="c" vert_align="c"></text>
+	</token_line>
+
+	<!-- weapon class tabs, first row -->
+	<tab_pistol x="82" y="118" width="103" height="26" check_mode="0">
+		<text font="letterica16" align="c" vert_align="c">st_barter_class_pistol</text>
+		<texture>ui_button_ordinary</texture>
+	</tab_pistol>
+	<tab_smg x="189" y="118" width="103" height="26" check_mode="0">
+		<text font="letterica16" align="c" vert_align="c">st_barter_class_smg</text>
+		<texture>ui_button_ordinary</texture>
+	</tab_smg>
+	<tab_rifle x="296" y="118" width="103" height="26" check_mode="0">
+		<text font="letterica16" align="c" vert_align="c">st_barter_class_rifle</text>
+		<texture>ui_button_ordinary</texture>
+	</tab_rifle>
+	<tab_shotgun x="403" y="118" width="103" height="26" check_mode="0">
+		<text font="letterica16" align="c" vert_align="c">st_barter_class_shotgun</text>
+		<texture>ui_button_ordinary</texture>
+	</tab_shotgun>
+	<tab_sniper x="510" y="118" width="103" height="26" check_mode="0">
+		<text font="letterica16" align="c" vert_align="c">st_barter_class_sniper</text>
+		<texture>ui_button_ordinary</texture>
+	</tab_sniper>
+	<tab_mg x="617" y="118" width="103" height="26" check_mode="0">
+		<text font="letterica16" align="c" vert_align="c">st_barter_class_mg</text>
+		<texture>ui_button_ordinary</texture>
+	</tab_mg>
+	<tab_grenade x="724" y="118" width="103" height="26" check_mode="0">
+		<text font="letterica16" align="c" vert_align="c">st_barter_class_grenade</text>
+		<texture>ui_button_ordinary</texture>
+	</tab_grenade>
+	<tab_melee x="831" y="118" width="103" height="26" check_mode="0">
+		<text font="letterica16" align="c" vert_align="c">st_barter_class_melee</text>
+		<texture>ui_button_ordinary</texture>
+	</tab_melee>
+
+	<!-- suit class tabs, second row -->
+	<tab_armor_combat x="82" y="148" width="277" height="26" check_mode="0">
+		<text font="letterica16" align="c" vert_align="c">st_barter_class_armor_combat</text>
+		<texture>ui_button_ordinary</texture>
+	</tab_armor_combat>
+	<tab_armor_combined x="363" y="148" width="277" height="26" check_mode="0">
+		<text font="letterica16" align="c" vert_align="c">st_barter_class_armor_combined</text>
+		<texture>ui_button_ordinary</texture>
+	</tab_armor_combined>
+	<tab_armor_scientific x="644" y="148" width="277" height="26" check_mode="0">
+		<text font="letterica16" align="c" vert_align="c">st_barter_class_armor_scientific</text>
+		<texture>ui_button_ordinary</texture>
+	</tab_armor_scientific>
+
+	<!-- tier column headers: the progression tree reads left to right -->
+	<hdr_1 x="82" y="182" width="250" height="20">
+		<text font="letterica18" r="200" g="200" b="160" a="255" align="c" vert_align="c">st_barter_tier_1</text>
+	</hdr_1>
+	<hdr_2 x="387" y="182" width="250" height="20">
+		<text font="letterica18" r="200" g="180" b="140" a="255" align="c" vert_align="c">st_barter_tier_2</text>
+	</hdr_2>
+	<hdr_3 x="692" y="182" width="250" height="20">
+		<text font="letterica18" r="210" g="160" b="140" a="255" align="c" vert_align="c">st_barter_tier_3</text>
+	</hdr_3>
+
+	<arrow_1 x="336" y="182" width="47" height="20">
+		<text font="letterica18" r="120" g="120" b="120" a="255" align="c" vert_align="c">></text>
+	</arrow_1>
+	<arrow_2 x="641" y="182" width="47" height="20">
+		<text font="letterica18" r="120" g="120" b="120" a="255" align="c" vert_align="c">></text>
+	</arrow_2>
+
+	<list_1 x="82" y="204" width="250" height="352" can_select="1">
+		<list_font r="190" g="190" b="190" font="letterica16"/>
+		<text_color>
+			<e r="255" g="255" b="255"/>
+			<d r="110" g="110" b="110"/>
+		</text_color>
+	</list_1>
+	<list_2 x="387" y="204" width="250" height="352" can_select="1">
+		<list_font r="190" g="190" b="190" font="letterica16"/>
+		<text_color>
+			<e r="255" g="255" b="255"/>
+			<d r="110" g="110" b="110"/>
+		</text_color>
+	</list_2>
+	<list_3 x="692" y="204" width="250" height="352" can_select="1">
+		<list_font r="190" g="190" b="190" font="letterica16"/>
+		<text_color>
+			<e r="255" g="255" b="255"/>
+			<d r="110" g="110" b="110"/>
+		</text_color>
+	</list_3>
+
+	<!-- selected offer -->
+	<detail_frame x="82" y="562" width="860" height="82" stretch="1">
+		<texture>ui_inGame2_pda_buttons_background</texture>
+	</detail_frame>
+	<detail_name x="92" y="566" width="840" height="20">
+		<text font="letterica18" r="235" g="235" b="200" a="255" vert_align="c"></text>
+	</detail_name>
+	<detail_req x="92" y="588" width="840" height="36">
+		<text font="letterica16" r="190" g="190" b="190" a="255"></text>
+	</detail_req>
+	<status x="92" y="626" width="840" height="18">
+		<text font="letterica16" r="230" g="120" b="120" a="255" vert_align="c"></text>
+	</status>
+
+	<btn_trade x="640" y="658" width="150" height="30" check_mode="0">
+		<text font="letterica18" align="c" vert_align="c">st_barter_btn_trade</text>
+		<texture>ui_button_ordinary</texture>
+	</btn_trade>
+	<btn_close x="800" y="658" width="142" height="30" check_mode="0">
+		<text font="letterica18" align="c" vert_align="c">st_barter_btn_close</text>
+		<texture>ui_button_ordinary</texture>
+	</btn_close>
+
+	<hint x="92" y="658" width="530" height="30">
+		<text font="letterica16" r="140" g="140" b="140" a="255" vert_align="c">st_barter_hint</text>
+	</hint>
+</w>

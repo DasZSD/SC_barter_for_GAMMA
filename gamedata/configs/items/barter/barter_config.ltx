@@ -1,0 +1,117 @@
+;-- ==========================================================================
+;-- barter_config.ltx  --  hand written, safe to edit
+;-- ==========================================================================
+;-- Everything the barter system needs that is *not* per-item data lives here:
+;-- the three tiers and their reward pools, the menu tabs, the map areas that
+;-- hand out each token tier, the traders that run the dialogs and a few
+;-- balance knobs.
+;--
+;-- Per item data lives in barter_generated.ltx (see tools/generate_barter_data.py)
+;-- ==========================================================================
+
+[barter_config]
+;-- tokens handed out for one completed task / one stash token roll
+tokens_per_task			= 1
+tokens_per_task_hard		= 2
+;-- a task counts as "hard" when its rank is above this value
+hard_task_rank			= 3
+;-- how many tokens a successful stash roll puts into the stash
+stash_tokens_min		= 2
+stash_tokens_max		= 3
+;-- ms during which the same offer cannot be traded again (double click guard)
+trade_cooldown_ms		= 1500
+;-- condition given to bartered weapons and armour (1.0 = brand new)
+item_condition			= 1.0
+;-- 1 = weapons, outfits and helmets are stripped from dead stalkers and from
+;-- trader stock at runtime (barter_loot.script).  0 leaves vanilla loot alone.
+;-- Stash weapon/armour spawns are switched off in config instead, see
+;-- items\settings\mod_grok_treasure_manager_barter.ltx
+strip_corpse_equipment		= 1
+strip_trader_equipment		= 1
+;-- how many tokens a stalker corpse that rolls a token carries
+corpse_tokens_min		= 1
+corpse_tokens_max		= 1
+
+;-- --------------------------------------------------------------------------
+;-- Quest tokens on dead stalkers.  One line per rank:
+;--     rank = token tier, chance in percent
+;-- The chance is rolled once per corpse.  Ranks are the engine rank names.
+;-- --------------------------------------------------------------------------
+[barter_corpse_tokens]
+novice			= 1, 1
+trainee			= 1, 1.5
+experienced		= 1, 2
+professional	= 2, 2
+veteran			= 2, 2.5
+expert			= 2, 3
+master			= 3, 3
+legend			= 3, 4
+
+;-- --------------------------------------------------------------------------
+;-- Menu tabs, left to right.  Weapon tabs first, then the three suit classes.
+;-- Display names come from st_barter_class_<name> in the text files.
+;-- --------------------------------------------------------------------------
+[barter_tabs]
+list = pistol, smg, rifle, shotgun, sniper, mg, grenade, melee, armor_combat, armor_combined, armor_scientific
+;-- first tab opened when the window shows up
+default = pistol
+
+;-- --------------------------------------------------------------------------
+;-- Tiers.  Each tier owns its own token, faction-patch pool and mutant-part
+;-- pool.  Any patch / part from the pool may be used, the player is never
+;-- forced to hand over one specific section.
+;-- --------------------------------------------------------------------------
+[barter_tier_1]
+name		= st_barter_tier_1
+token		= barter_token_novice
+;-- Stalkers, Bandits, Clear Sky, Military
+patches		= stalker_patch, bandit_patch, csky_patch, army_patch
+;-- Flesh Eye, Tushkano Head, Boar Leg, Cat Tail, Zombie Hand
+parts		= mutant_part_flesh_eye, mutant_part_tushkano_head, mutant_part_boar_leg, mutant_part_cat_tail, mutant_part_zombi_hand
+
+[barter_tier_2]
+name		= st_barter_tier_2
+token		= barter_token_experienced
+;-- Freedom, Duty, Scientists, Mercenaries
+patches		= freedom_patch, dolg_patch, ecolog_patch, killer_patch
+;-- Snork Leg, Pseudogiant Hand, Psi-Bloodsucker Hand, Bloodsucker Jaw,
+;-- Pseudodog Tail, Dog Heart
+parts		= mutant_part_snork_leg, mutant_part_pseudogigant_hand, mutant_part_psysucker_hand, mutant_part_krovosos_jaw, mutant_part_psevdodog_tail, mutant_part_dog_heart
+
+[barter_tier_3]
+name		= st_barter_tier_3
+token		= barter_token_veteran
+;-- Monolith, UNISG, Sin
+patches		= monolith_patch, isg_patch, greh_patch
+;-- Pseudogiant Eye, Chimera Claw, Chimera Kogot, Burer Hand, Controller Hand,
+;-- Controller Glass
+parts		= mutant_part_pseudogigant_eye, mutant_part_chimera_claw, mutant_part_chimera_kogot, mutant_part_burer_hand, mutant_part_controller_hand, mutant_part_controller_glass
+
+;-- --------------------------------------------------------------------------
+;-- Where a task objective has to be completed for the matching token tier.
+;-- Level names are the engine names used by st_levels.xml.
+;-- --------------------------------------------------------------------------
+[barter_levels_1]
+;-- Cordon, Polyana, Dark Hollow, Swamps, Garbage, Dark Valley, Lab X-18
+levels		= l01_escape, y04_pole, k01_darkscape, k00_marsh, l02_garbage, l04_darkvalley, l04u_labx18
+
+[barter_levels_2]
+;-- Agroprom (+ underground), Vehicle Graveyard, Bar, Wild Territory,
+;-- Dead City, Army Warehouses, Yantar (+ brain scorcher lab)
+levels		= l03_agroprom, l03u_agr_underground, k02_trucks_cemetery, l05_bar, l06_rostok, l09_deadcity, l07_military, l08_yantar, l08u_brainlab
+
+[barter_levels_3]
+;-- Limansk, Red Forest, Radar, Zaton, Jupiter, Pripyat Outskirts,
+;-- Abandoned Hospital, Pripyat Center, CNPP (south, north, sarcophagus),
+;-- Generators and the northern underground facilities
+levels		= l10_limansk, l10_red_forest, l10_radar, zaton, jupiter, jupiter_underground, pripyat, l11_pripyat, l11_hospital, l12_stancia, l12_stancia_2, l12u_sarcofag, l13_generators, l10u_bunker, labx8, l12u_control_monolith, l13u_warlab
+
+;-- --------------------------------------------------------------------------
+;-- Traders that offer the barter window / the artefact exchange.
+;-- Character ids come from character_desc_*.xml.
+;-- --------------------------------------------------------------------------
+[barter_traders]
+;-- safe zone bases: Cordon, Bar, Yantar, Zaton, Jupiter
+barter		= esc_2_12_stalker_trader, bar_visitors_barman_stalker_trader, yan_stalker_sakharov, zat_b30_owl_stalker_trader, jup_a6_freedom_trader_ashot
+;-- Yanov scientists: artefact -> token exchange
+exchange	= jup_b6_scientist_nuclear_physicist, jup_b6_scientist_tech, jup_b6_scientist_biochemist

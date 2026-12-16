@@ -1,0 +1,61 @@
+;-- ==========================================================================
+;-- mod_grok_treasure_manager_barter.ltx
+;-- DLTX patch for items\settings\grok_treasure_manager.ltx
+;-- ==========================================================================
+;-- Stash loot, barter rules:
+;--
+;--   * weapons and armour never spawn in stashes: the chance of every weapon
+;--     kind (w_pistol, w_shotgun, w_rifle, w_sniper, w_melee) and every
+;--     armour kind (o_light, o_medium, o_sci, o_heavy) is set to 0
+;--   * upgrade materials, repair tools and everything else are untouched
+;--   * quest tokens are added as a new stash kind "i_quest" whose chance and
+;--     weight values are identical to the tool kind "i_tool" (8 %), so a
+;--     token roll happens exactly as often as a tool roll
+;--   * the tokens themselves are listed in [possible_items]; their tier is
+;--     given in mod_grok_items_tier_barter.ltx
+;--   * a rolled token is expanded to 2-3 tokens when the stash is opened
+;--     (barter_loot.script, stash_tokens_min/max in barter_config.ltx)
+;--
+;-- The values below reproduce the rows of grok_treasure_manager.ltx with the
+;-- chance column changed to 0; keep them in sync with GAMMA updates.
+;-- ==========================================================================
+
+@[kind_tier_effect_common]
+;--                        chance | impact | T1        | T2            | T3            | T4            | T5
+;-- weapons - chance 0
+w_pistol                = 0, 600, 1, 1, 0.8, 1, 0.75, 1, 0.3, 1, 0.01, 1
+w_shotgun               = 0, 600, 1, 1, 0.8, 1, 0.75, 1, 0.6, 1, 0.05, 1
+w_rifle                 = 0, 600, 1, 1, 0.8, 1, 0.75, 1, 0.6, 1, 0.05, 1
+w_sniper                = 0, 600, 1, 1, 0.8, 1, 0.75, 1, 0.6, 1, 0.05, 1
+w_melee                 = 0, 700, 1, 1, 0.8, 1.25, 0.75, 1.5, 0.6, 1.5, 0.5, 1.5
+;-- armour - chance 0
+o_light                 = 0, 500, 1, 1, 0.8, 1.25, 0.75, 1.5, 0.6, 1.5, 0.5, 1.5
+o_medium                = 0, 600, 1, 1, 0.8, 1.25, 0.75, 1.5, 0.6, 1.5, 0.5, 1.5
+o_sci                   = 0, 700, 1, 1, 0.8, 1.25, 0.75, 1.5, 0.6, 1.5, 0.5, 1.5
+o_heavy                 = 0, 800, 1, 1, 0.8, 1.25, 0.75, 1.5, 0.6, 1.5, 0.5, 1.5
+;-- quest tokens: identical to i_tool (chance 8, impact 200, same multipliers)
+i_quest                 = 8, 200, 1, 1, 0.8, 1.25, 0.75, 1.5, 0.6, 1.5, 0.5, 1.5
+
+@[kind_tier_effect_rare]
+;-- weapons - chance 0
+w_pistol                = 0, 600, 1, 1, 0.8, 1, 0.75, 1, 0.3, 1, 0.01, 1
+w_shotgun               = 0, 600, 1, 1, 0.8, 1, 0.75, 1, 0.6, 1, 0.05, 1
+w_rifle                 = 0, 600, 1, 1, 0.8, 1, 0.75, 1, 0.6, 1, 0.05, 1
+w_sniper                = 0, 600, 1, 1, 0.8, 1, 0.75, 1, 0.6, 1, 0.05, 1
+w_melee                 = 0, 700, 1, 1, 0.8, 1.25, 0.75, 1.5, 0.6, 1.5, 0.5, 1.5
+;-- armour - chance 0
+o_light                 = 0, 500, 1, 1, 0.8, 1.25, 0.75, 1.5, 0.6, 1.5, 0.5, 1.5
+o_medium                = 0, 600, 1, 1, 0.8, 1.25, 0.75, 1.5, 0.6, 1.5, 0.5, 1.5
+o_sci                   = 0, 700, 1, 1, 0.8, 1.25, 0.75, 1.5, 0.6, 1.5, 0.5, 1.5
+o_heavy                 = 0, 800, 1, 1, 0.8, 1.25, 0.75, 1.5, 0.6, 1.5, 0.5, 1.5
+;-- quest tokens: identical to i_tool (chance 8, impact 200, same multipliers)
+i_quest                 = 8, 200, 1, 1, 0.8, 1.25, 0.75, 1.5, 0.6, 1.5, 0.5, 1.5
+
+;-- Tokens join the stash item pool.  Lines without a value are always allowed
+;-- (no economy difficulty blacklist), exactly like the tool entries.
+;-- Use @[...] (edit existing section): plain [...] would be treated as a
+;-- duplicate section by DLTX and abort the game on start-up.
+@[possible_items]
+barter_token_novice
+barter_token_experienced
+barter_token_veteran

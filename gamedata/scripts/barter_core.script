@@ -1,0 +1,590 @@
+--[[
+	barter_core.script
+
+	Data model and transactions for the tiered barter economy.
+
+	Everything is read from LTX:
+		items\barter\barter_config.ltx     tiers, pools, tabs, traders, knobs
+		items\barter\barter_generated.ltx  one section per barter offer
+		items\barter\barter_artifacts.ltx  artefacts accepted by the scientists
+
+	No item name is ever hardcoded here: offers, pools and the artefact table
+	are pure data.  Module state lives in file scope locals, nothing is written
+	to _G and nothing is stored in vanilla save fields.
+--]]
+
+local CONFIG_INI = "items\\barter\\barter_config.ltx"
+local ITEMS_INI  = "items\\barter\\barter_generated.ltx"
+local ART_INI    = "items\\barter\\barter_artifacts.ltx"
+
+local state = nil
+
+-- --------------------------------------------------------------------------
+-- small helpers
+-- --------------------------------------------------------------------------
+local function trim(s)
+	return (tostring(s):gsub("^%s+", ""):gsub("%s+$", ""))
+end
+
+local function split_csv(str)
+	local out = {}
+	if not str then return out end
+	for part in tostring(str):gmatch("[^,]+") do
+		local v = trim(part)
+		if v ~= "" then out[#out + 1] = v end
+	end
+	return out
+end
+
+local function ini_str(ini, sec, key, default)
+	local v
+	if pcall(function() v = ini:r_string_ex(sec, key) end) and v ~= nil and v ~= "" then
+		return v
+	end
+	if pcall(function() v = ini:r_string(sec, key) end) and v ~= nil and v ~= "" then
+		return v
+	end
+	return default
+end
+
+local function ini_num(ini, sec, key, default)
+	local v = tonumber(ini_str(ini, sec, key, nil))
+	if v == nil then return default end
+	return v
+end
+
+local function log(msg, ...)
+	if type(msg) == "string" then
+		printf("[barter] " .. msg, ...)
+	end
+end
+
+-- --------------------------------------------------------------------------
+-- inventory access
+-- --------------------------------------------------------------------------
+local function each_actor_item(cb)
+	local actor = db.actor
+	if not actor then return end
+	actor:iterate_inventory(function(dummy, item)
+		if item then cb(item) end
+	end, nil)
+end
+
+--- Number of items of ``section`` in the actor's inventory.
+function count_item(section)
+	local n = 0
+	each_actor_item(function(item)
+		if item:section() == section then n = n + 1 end
+	end)
+	return n
+end
+
+--- Number of items of ``section`` in the actor's inventory, across a pool.
+local function count_pool(pool)
+	local seen, total = {}, 0
+	for _, section in ipairs(pool) do
+		local n = count_item(section)
+		if n > 0 then
+			seen[section] = n
+			total = total + n
+		end
+	end
+	return total, seen
+end
+
+--- Remove up to ``amount`` items of ``section``; returns how many were removed.
+local function remove_item(section, amount)
+	local left = amount
+	each_actor_item(function(item)
+		if left > 0 and item:section() == section then
+			local se = alife():object(item:id())
+			if se then
+				alife():release(se, true)
+				left = left - 1
+			end
+		end
+	end)
+	return amount - left
+end
+
+--- Give ``amount`` items of ``section`` straight into the actor's backpack.
+--- Uses GAMMA's alife_create_item helper; falls back to the raw engine call.
+function give_item(section, amount)
+	amount = amount or 1
+	local actor = db.actor
+	if not actor then return false end
+
+	local made = 0
+	for _ = 1, amount do
+		local ok, se = pcall(function()
+			if alife_create_item then
+				return alife_create_item(section, actor)
+			end
+			return alife():create(section, actor:position(), actor:level_vertex_id(),
+				actor:game_vertex_id(), actor:id())
+		end)
+		if ok and se then
+			made = made + 1
+		else
+			local ok2 = pcall(function()
+				alife():create(section, actor:position(), actor:level_vertex_id(),
+					actor:game_vertex_id(), actor:id())
+			end)
+			if ok2 then made = made + 1 end
+		end
+	end
+
+	if made == 0 then
+		log("! cannot hand over %s", section)
+		return false
+	end
+
+	local cond = ensure_loaded().config.item_condition
+	if cond and cond < 1 then
+		local obj = actor:object(section)
+		if obj and obj.set_condition then
+			pcall(function() obj:set_condition(cond) end)
+		end
+	end
+	return true
+end
+
+-- --------------------------------------------------------------------------
+-- data loading
+-- --------------------------------------------------------------------------
+local function load_config(cfg)
+	local config = {
+		tokens_per_task       = ini_num(cfg, "barter_config", "tokens_per_task", 1),
+		tokens_per_task_hard  = ini_num(cfg, "barter_config", "tokens_per_task_hard", 2),
+		hard_task_rank        = ini_num(cfg, "barter_config", "hard_task_rank", 3),
+		stash_tokens_min      = ini_num(cfg, "barter_config", "stash_tokens_min", 2),
+		stash_tokens_max      = ini_num(cfg, "barter_config", "stash_tokens_max", 3),
+		trade_cooldown_ms     = ini_num(cfg, "barter_config", "trade_cooldown_ms", 1500),
+		item_condition        = ini_num(cfg, "barter_config", "item_condition", 1.0),
+		strip_corpse_equipment = ini_num(cfg, "barter_config", "strip_corpse_equipment", 1) > 0,
+		strip_trader_equipment = ini_num(cfg, "barter_config", "strip_trader_equipment", 1) > 0,
+		corpse_tokens_min     = ini_num(cfg, "barter_config", "corpse_tokens_min", 1),
+		corpse_tokens_max     = ini_num(cfg, "barter_config", "corpse_tokens_max", 1),
+	}
+
+	local tabs = split_csv(ini_str(cfg, "barter_tabs", "list", ""))
+	local default_tab = ini_str(cfg, "barter_tabs", "default", tabs[1])
+	return config, tabs, default_tab
+end
+
+--- [barter_corpse_tokens]: rank name -> { tier = n, chance = percent }
+local function load_corpse_tokens(cfg)
+	local out = {}
+	for i = 0, (cfg:line_count("barter_corpse_tokens") or 0) - 1 do
+		-- r_line_ex returns result, key, value
+		local ok, _, rank, value = pcall(function() return cfg:r_line_ex("barter_corpse_tokens", i, "", "") end)
+		if ok and rank and value then
+			local parts = split_csv(value)
+			local tier = tonumber(parts[1])
+			local chance = tonumber(parts[2])
+			if rank ~= "" and tier and chance and chance > 0 then
+				out[trim(rank)] = { tier = math.floor(tier), chance = chance }
+			end
+		end
+	end
+	return out
+end
+
+local function load_tiers(cfg)
+	local tiers = {}
+	for i = 1, 3 do
+		local sec = "barter_tier_" .. i
+		local token = ini_str(cfg, sec, "token", nil)
+		if token then
+			tiers[i] = {
+				index   = i,
+				name    = ini_str(cfg, sec, "name", "st_barter_tier_" .. i),
+				token   = token,
+				patches = split_csv(ini_str(cfg, sec, "patches", "")),
+				parts   = split_csv(ini_str(cfg, sec, "parts", "")),
+				levels  = {},
+			}
+		end
+	end
+	for i = 1, 3 do
+		if tiers[i] then
+			tiers[i].levels = split_csv(ini_str(cfg, "barter_levels_" .. i, "levels", ""))
+		end
+	end
+	return tiers
+end
+
+local function load_entries(by_section, by_class_tier)
+	local ini = ini_file(ITEMS_INI)
+	if not ini then
+		log("! %s is missing", ITEMS_INI)
+		return {}
+	end
+	local entries = {}
+	ini:section_for_each(function(sec)
+		local item = ini_str(ini, sec, "item", nil)
+		local tier = tonumber(ini_str(ini, sec, "tier", nil))
+		local klass = ini_str(ini, sec, "class", nil)
+		if not item or not tier or not klass then
+			log("! %s is incomplete (item=%s tier=%s class=%s)", sec, tostring(item), tostring(tier), tostring(klass))
+			return
+		end
+		local entry = {
+			section       = sec,
+			item          = item,
+			tier          = tier,
+			class         = klass,
+			tokens        = ini_num(ini, sec, "tokens", 1),
+			patches       = ini_num(ini, sec, "patches", 0),
+			parts         = ini_num(ini, sec, "parts", 0),
+			artifacts     = ini_num(ini, sec, "artifacts", 0),
+			artifact_tier = ini_num(ini, sec, "artifact_tier", 0),
+		}
+		entries[#entries + 1] = entry
+		by_section[sec] = entry
+
+		local bucket = by_class_tier[klass .. "|" .. tier]
+		if not bucket then
+			bucket = {}
+			by_class_tier[klass .. "|" .. tier] = bucket
+		end
+		bucket[#bucket + 1] = entry
+	end)
+
+	for _, bucket in pairs(by_class_tier) do
+		table.sort(bucket, function(a, b)
+			if a.tokens ~= b.tokens then return a.tokens < b.tokens end
+			return a.item < b.item
+		end)
+	end
+	return entries
+end
+
+local function load_artifacts()
+	local ini = ini_file(ART_INI)
+	local list, by_tier = {}, {}
+	if not ini then
+		log("! %s is missing", ART_INI)
+		return list, by_tier
+	end
+	ini:section_for_each(function(sec)
+		local item = ini_str(ini, sec, "item", nil)
+		local tier = tonumber(ini_str(ini, sec, "tier", nil))
+		if not item or not tier then return end
+		local rec = {
+			section = sec,
+			item    = item,
+			tier    = tier,
+			crafted = ini_num(ini, sec, "crafted", 0) > 0,
+		}
+		list[#list + 1] = rec
+		by_tier[tier] = by_tier[tier] or {}
+		table.insert(by_tier[tier], rec)
+	end)
+	return list, by_tier
+end
+
+local function load_traders(cfg, key)
+	local out = {}
+	for _, id in ipairs(split_csv(ini_str(cfg, "barter_traders", key, ""))) do
+		out[id] = true
+	end
+	return out
+end
+
+--- Load (once) and return the whole barter data model.
+function ensure_loaded()
+	if state then return state end
+
+	local cfg = ini_file(CONFIG_INI)
+	if not cfg then
+		log("! %s is missing", CONFIG_INI)
+		cfg = nil
+	end
+
+	local st = {
+		by_section    = {},
+		by_class_tier = {},
+		entries       = {},
+		last_trade    = {},
+	}
+
+	if cfg then
+		st.config, st.tabs, st.default_tab = load_config(cfg)
+		st.tiers = load_tiers(cfg)
+		st.barter_traders = load_traders(cfg, "barter")
+		st.exchange_traders = load_traders(cfg, "exchange")
+		st.corpse_tokens = load_corpse_tokens(cfg)
+	else
+		st.config = { tokens_per_task = 1, tokens_per_task_hard = 2, hard_task_rank = 3,
+			stash_tokens_min = 2, stash_tokens_max = 3, trade_cooldown_ms = 1500, item_condition = 1.0,
+			strip_corpse_equipment = true, strip_trader_equipment = true,
+			corpse_tokens_min = 1, corpse_tokens_max = 1 }
+		st.tabs, st.default_tab, st.tiers = {}, nil, {}
+		st.barter_traders, st.exchange_traders, st.corpse_tokens = {}, {}, {}
+	end
+
+	st.entries = load_entries(st.by_section, st.by_class_tier)
+	st.artifacts, st.artifacts_by_tier = load_artifacts()
+
+	log("loaded %d offers, %d artefacts, %d tiers",
+		#st.entries, #st.artifacts, #st.tiers)
+
+	state = st
+	return state
+end
+
+--- Drop the cached model (used by the validator and after a config reload).
+function reset()
+	state = nil
+end
+
+-- --------------------------------------------------------------------------
+-- queries
+-- --------------------------------------------------------------------------
+function get_config()  return ensure_loaded().config end
+function get_tabs()    return ensure_loaded().tabs end
+function get_tiers()   return ensure_loaded().tiers end
+function get_tier(i)   return ensure_loaded().tiers[i] end
+function get_entry(section) return ensure_loaded().by_section[section] end
+function get_offers()  return ensure_loaded().entries end
+function get_artifacts() return ensure_loaded().artifacts end
+
+--- Offers of one tab and one tier, cheapest first.
+function get_offers_for(klass, tier)
+	local st = ensure_loaded()
+	return st.by_class_tier[klass .. "|" .. tier] or {}
+end
+
+--- Tokens of one tier held by the actor.
+function token_count(tier)
+	local st = ensure_loaded()
+	local def = st.tiers[tier]
+	if not def or not def.token then return 0 end
+	return count_item(def.token)
+end
+
+--- Highest tier the actor can currently work towards (for the header line).
+function token_summary()
+	local st = ensure_loaded()
+	local out = {}
+	for i = 1, #st.tiers do
+		local def = st.tiers[i]
+		out[i] = { tier = i, token = def.token, count = def.token and count_item(def.token) or 0 }
+	end
+	return out
+end
+
+function is_barter_trader(character_id)
+	return ensure_loaded().barter_traders[character_id] == true
+end
+
+function is_exchange_trader(character_id)
+	return ensure_loaded().exchange_traders[character_id] == true
+end
+
+--- Barter tier that owns a map level, or nil when the level is not mapped.
+function tier_for_level(level_name)
+	local st = ensure_loaded()
+	for i = 1, #st.tiers do
+		for _, lvl in ipairs(st.tiers[i].levels) do
+			if lvl == level_name then return i end
+		end
+	end
+	return nil
+end
+
+--- Corpse token definition for a rank name: { tier = n, chance = percent } or nil.
+function corpse_token_def(rank_name)
+	return ensure_loaded().corpse_tokens[rank_name]
+end
+
+--- Roll the corpse token chance for a rank.  Returns the token tier or nil.
+--- ``roll`` is an optional number in [0, 100) injected by tests.
+function corpse_token_roll(rank_name, roll)
+	local def = corpse_token_def(rank_name)
+	if not def then return nil end
+	local r = roll
+	if r == nil then r = math.random() * 100 end
+	if r < def.chance then return def.tier end
+	return nil
+end
+
+-- --------------------------------------------------------------------------
+-- requirement check
+-- --------------------------------------------------------------------------
+--- Build the requirement report for one offer.
+--- Returns ok, rows, missing_count
+function check(entry)
+	local st = ensure_loaded()
+	local tier = st.tiers[entry.tier]
+	if not tier then
+		return false, {}, 1
+	end
+
+	local rows, missing = {}, 0
+	local function row(kind, need, have, pool)
+		local r = { kind = kind, need = need, have = have, pool = pool, ok = have >= need }
+		if not r.ok then missing = missing + 1 end
+		rows[#rows + 1] = r
+	end
+
+	if entry.tokens and entry.tokens > 0 then
+		row("token", entry.tokens, tier.token and count_item(tier.token) or 0, { tier.token })
+	end
+	if entry.patches and entry.patches > 0 then
+		local have = count_pool(tier.patches)
+		row("patch", entry.patches, have, tier.patches)
+	end
+	if entry.parts and entry.parts > 0 then
+		local have = count_pool(tier.parts)
+		row("part", entry.parts, have, tier.parts)
+	end
+	if entry.artifacts and entry.artifacts > 0 then
+		local pool = {}
+		for _, rec in ipairs(st.artifacts_by_tier[entry.artifact_tier] or {}) do
+			pool[#pool + 1] = rec.item
+		end
+		-- distinct artefacts: one of each section
+		local distinct = 0
+		for _, sec in ipairs(pool) do
+			if count_item(sec) > 0 then distinct = distinct + 1 end
+		end
+		row("artifact", entry.artifacts, distinct, pool)
+	end
+
+	return missing == 0, rows, missing
+end
+
+-- --------------------------------------------------------------------------
+-- transaction
+-- --------------------------------------------------------------------------
+local function now_ms()
+	local t
+	if pcall(function() t = time_global() end) and t then return t end
+	if pcall(function() t = device():time_global() end) and t then return t end
+	return 0
+end
+
+local function take_from_pool(pool, amount)
+	local left = amount
+	for _, section in ipairs(pool) do
+		if left <= 0 then break end
+		local have = count_item(section)
+		if have > 0 then
+			local want = math.min(have, left)
+			left = left - remove_item(section, want)
+		end
+	end
+	return amount - left
+end
+
+--- Consume the requirements of ``entry`` and hand the item over.
+--- Returns true on success, or false plus a reason key.
+function trade(entry)
+	local st = ensure_loaded()
+	if not entry then return false, "st_barter_msg_no_entry" end
+
+	local t = now_ms()
+	local last = st.last_trade[entry.section] or 0
+	if st.config.trade_cooldown_ms and (t - last) < st.config.trade_cooldown_ms then
+		return false, "st_barter_msg_busy"
+	end
+
+	local ok = check(entry)
+	if not ok then
+		return false, "st_barter_msg_missing"
+	end
+
+	local tier = st.tiers[entry.tier]
+	local failures = 0
+
+	if entry.tokens and entry.tokens > 0 then
+		if remove_item(tier.token, entry.tokens) < entry.tokens then failures = failures + 1 end
+	end
+	if entry.patches and entry.patches > 0 then
+		if take_from_pool(tier.patches, entry.patches) < entry.patches then failures = failures + 1 end
+	end
+	if entry.parts and entry.parts > 0 then
+		if take_from_pool(tier.parts, entry.parts) < entry.parts then failures = failures + 1 end
+	end
+	if entry.artifacts and entry.artifacts > 0 then
+		local pool = {}
+		for _, rec in ipairs(st.artifacts_by_tier[entry.artifact_tier] or {}) do
+			pool[#pool + 1] = rec.item
+		end
+		local taken = 0
+		for _, section in ipairs(pool) do
+			if taken >= entry.artifacts then break end
+			if count_item(section) > 0 and remove_item(section, 1) > 0 then
+				taken = taken + 1
+			end
+		end
+		if taken < entry.artifacts then failures = failures + 1 end
+	end
+
+	if failures > 0 then
+		-- the check above should have prevented this; never swallow the loss
+		log("! %s: requirement vanished mid-transaction", entry.section)
+		return false, "st_barter_msg_missing"
+	end
+
+	if not give_item(entry.item, 1) then
+		return false, "st_barter_msg_failed"
+	end
+
+	st.last_trade[entry.section] = now_ms()
+	return true, "st_barter_msg_ok"
+end
+
+-- --------------------------------------------------------------------------
+-- artefact exchange (Yanov scientists)
+-- --------------------------------------------------------------------------
+--- How many tokens a tier-``tier`` artefact converts into.
+function artifact_token_value(tier)
+	return 1
+end
+
+--- Convert every accepted artefact in the actor's backpack into tokens.
+--- ``only_tier`` limits the conversion to artefacts of that token tier.
+--- Returns tokens_given, artefacts_used.
+function convert_artifacts(only_tier)
+	local st = ensure_loaded()
+	local given, used = 0, 0
+
+	for _, rec in ipairs(st.artifacts) do
+		if (not only_tier or rec.tier == only_tier)
+			and (rec.tier ~= 3 or rec.crafted) then
+			local have = count_item(rec.item)
+			if have > 0 then
+				local removed = remove_item(rec.item, have)
+				local tier_def = st.tiers[rec.tier]
+				if removed > 0 and tier_def and tier_def.token then
+					local value = artifact_token_value(rec.tier) * removed
+					give_item(tier_def.token, value)
+					given = given + value
+					used = used + removed
+				end
+			end
+		end
+	end
+
+	return given, used
+end
+
+--- Preview of what the actor would get from the exchange, used by the dialog.
+function exchange_preview()
+	local st = ensure_loaded()
+	local out = {}
+	for i = 1, 3 do out[i] = { count = 0, tokens = 0 } end
+	for _, rec in ipairs(st.artifacts) do
+		if rec.tier ~= 3 or rec.crafted then
+			local have = count_item(rec.item)
+			if have > 0 and out[rec.tier] then
+				out[rec.tier].count = out[rec.tier].count + have
+				out[rec.tier].tokens = out[rec.tier].tokens + have * artifact_token_value(rec.tier)
+			end
+		end
+	end
+	return out
+end
