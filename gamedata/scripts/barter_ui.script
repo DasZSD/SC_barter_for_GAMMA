@@ -1,12 +1,15 @@
 --[[
 	barter_ui.script
 
-	The barter window: one tab per weapon / suit class, three tier columns
-	rendered left to right (Novice -> Experienced -> Veteran), a detail strip
-	for the selected offer and the confirm button.
+	The barter window: one tab per weapon / suit class.  All offers of the
+	active class are shown on a single horizontal strip, ordered left to right
+	from the weakest (Novice) to the strongest (Veteran) with tier captions
+	above the matching groups.  Every offer is a card with an inventory-style
+	icon and the item name; hovering a card shows the usual inventory tooltip.
+	A detail strip for the selected offer and the confirm button sit below.
 
 	All economy logic lives in barter_core, this file only draws and forwards
-	clicks.
+	clicks / scroll input.
 --]]
 
 local GUI = nil
@@ -17,6 +20,16 @@ local COLOR_ACTIVE    = GetARGB(255, 255, 230, 140)
 local COLOR_IDLE      = GetARGB(255, 200, 200, 200)
 local COLOR_GOOD      = GetARGB(255, 150, 230, 150)
 local COLOR_BAD       = GetARGB(255, 230, 130, 130)
+local COLOR_ICON_OK   = GetARGB(255, 255, 255, 255)
+local COLOR_ICON_DIM  = GetARGB(255, 105, 105, 105)
+local COLOR_CARD_SEL  = GetARGB(255, 255, 255, 255)
+local COLOR_CARD_NORM = GetARGB(255, 190, 190, 190)
+
+local TIER_COLORS = {
+	GetARGB(255, 200, 200, 160),
+	GetARGB(255, 200, 180, 140),
+	GetARGB(255, 210, 160, 140),
+}
 
 -- barter class -> XML control name
 local CLASS_BUTTONS = {
@@ -33,40 +46,100 @@ local CLASS_BUTTONS = {
 	armor_scientific  = "tab_armor_scientific",
 }
 
-local ROW_HEIGHT = 22
+-- -------------------------------------------------------------------------------
+-- horizontal strip layout
+-- -------------------------------------------------------------------------------
+local STRIP_X       = 90
+local STRIP_TOP     = 190
+local STRIP_W       = 844
+local STRIP_H       = 352
 
--------------------------------------------------------------------------------
--- one row of a tier column
--------------------------------------------------------------------------------
-class "barter_row" (CUIListBoxItem)
+local CARD_W        = 196
+local CARD_H        = 76
+local CARD_GAP      = 20
+local CARD_STEP     = CARD_W + CARD_GAP
+local CARDS_VISIBLE = 4 -- 4 * 196 + 3 * 20 = 844
 
-function barter_row:__init(height, entry)
-	super(height)
-	self.entry = entry
-	self.txt = self:GetTextItem()
-	pcall(function() self.txt:SetFont(GetFontLetterica16Russian()) end)
-	pcall(function() self.txt:SetEllipsis(true) end)
-	pcall(function() self.txt:SetWndPos(vector2():set(4, 0)) end)
-	pcall(function() self.txt:SetWndSize(vector2():set(240, height)) end)
+local HEADER_H      = 24
+local HEADER_GAP    = 14
+local BLOCK_H       = HEADER_H + HEADER_GAP + CARD_H
+local HEADER_Y      = STRIP_TOP + math.floor((STRIP_H - BLOCK_H) / 2)
+local CARDS_Y       = HEADER_Y + HEADER_H + HEADER_GAP
+
+-- card interior
+local CARD_ICON_W   = 76
+local CARD_ICON_H   = 44
+local CARD_ICON_X   = 6
+local CARD_ICON_Y   = (CARD_H - CARD_ICON_H) / 2
+local CARD_TEXT_X   = 86
+local CARD_TEXT_W   = CARD_W - CARD_TEXT_X - 6
+local CARD_TEXT_H   = 24
+local CARD_TEXT_Y   = (CARD_H - CARD_TEXT_H) / 2
+
+-- -------------------------------------------------------------------------------
+-- small helpers
+-- -------------------------------------------------------------------------------
+local function item_name(section)
+	local name
+	if pcall(function() name = ui_item.get_sec_name(section) end) and name and name ~= "" then
+		return name
+	end
+	local raw
+	if pcall(function() raw = ini_sys:r_string_ex(section, "inv_name") end) and raw then
+		return game.translate_string(raw)
+	end
+	return section
 end
 
-function barter_row:__finalize()
+--- Draw the section's inventory icon cropped to its inv_grid_* cell and
+--- scaled down to fit the card icon box without distorting the aspect ratio.
+local function set_item_icon(ctrl, section)
+	if not ctrl or not section then return end
+
+	local texture = "ui\\ui_icon_equipment"
+	if utils_xml and utils_xml.get_icons_texture then
+		local ok, tex = pcall(utils_xml.get_icons_texture, section)
+		if ok and tex and tex ~= "" then texture = tex end
+	end
+
+	local x1, y1, x2, y2 = 0, 0, 50, 50
+	if utils_xml and utils_xml.get_item_axis then
+		local ok, ax, ay, bx, by = pcall(utils_xml.get_item_axis, section, nil, true)
+		if ok and ax and ay and bx and by and bx > ax and by > ay then
+			x1, y1, x2, y2 = ax, ay, bx, by
+		end
+	end
+
+	local sw, sh = x2 - x1, y2 - y1
+	local scale = math.min(CARD_ICON_W / sw, CARD_ICON_H / sh)
+	local w, h = sw * scale, sh * scale
+
+	ctrl:InitTexture(texture)
+	ctrl:SetTextureRect(Frect():set(x1, y1, x2, y2))
+	ctrl:SetStretchTexture(true)
+	ctrl:SetWndPos(vector2():set(CARD_ICON_X + (CARD_ICON_W - w) / 2, CARD_ICON_Y + (CARD_ICON_H - h) / 2))
+	ctrl:SetWndSize(vector2():set(w, h))
+	ctrl:Show(true)
 end
 
--------------------------------------------------------------------------------
+-- -------------------------------------------------------------------------------
 -- the window
--------------------------------------------------------------------------------
+-- -------------------------------------------------------------------------------
 class "BarterDialog" (CUIScriptWnd)
 
 function BarterDialog:__init()
 	super()
-	self.lists = {}
 	self.tab_buttons = {}
-	self.rows = {}
-	self.row_objects = { {}, {}, {} }
+	self.tier_headers = {}
+	self.strip_cache = {}
+	self.active_strip = nil
+	self.active_cards = {}
+	self.strip_index = 0
+	self.drag = nil
 	self.active_class = nil
 	self.active_entry = nil
 	self.next_refresh = 0
+	self.item_info = nil
 	self:InitControls()
 	self:InitCallbacks()
 end
@@ -79,24 +152,22 @@ function BarterDialog:InitControls()
 	self:SetWndRect(Frect():set(0, 0, 1024, 768))
 	self:SetAutoDelete(true)
 
-	local xml = CScriptXmlInit()
+	self.xml = CScriptXmlInit()
+	local xml = self.xml
 	xml:ParseFile("ui_barter_menu.xml")
 
 	-- backgrounds first: children attached later draw on top of them
 	xml:InitStatic("background", self)
 	xml:InitStatic("detail_frame", self)
-	xml:InitStatic("hdr_1", self)
-	xml:InitStatic("hdr_2", self)
-	xml:InitStatic("hdr_3", self)
-	xml:InitStatic("arrow_1", self)
-	xml:InitStatic("arrow_2", self)
 	xml:InitStatic("hint", self)
 
+	-- horizontal strip layer: all offer cards live inside it, so the tier
+	-- captions and the item tooltip created afterwards draw above them
+	self.strip_layer = xml:InitStatic("strip_layer", self)
 	for i = 1, 3 do
-		local lb = xml:InitListBox("list_" .. i, self)
-		lb:ShowSelectedItem(true)
-		self:Register(lb, "list_" .. i)
-		self.lists[i] = lb
+		local hdr = xml:InitStatic("strip_tier_hdr", self)
+		hdr:Show(false)
+		self.tier_headers[i] = hdr
 	end
 
 	-- InitStatic (CUIStatic) exposes TextControl(); InitTextWnd does not
@@ -114,10 +185,24 @@ function BarterDialog:InitControls()
 		end
 	end
 
+	self.btn_strip_left = xml:Init3tButton("btn_strip_left", self)
+	self:Register(self.btn_strip_left, "btn_strip_left")
+	self.btn_strip_right = xml:Init3tButton("btn_strip_right", self)
+	self:Register(self.btn_strip_right, "btn_strip_right")
+
 	self.btn_trade = xml:Init3tButton("btn_trade", self)
 	self:Register(self.btn_trade, "btn_trade")
 	self.btn_close = xml:Init3tButton("btn_close", self)
 	self:Register(self.btn_close, "btn_close")
+
+	-- Inventory-style item tooltip (name, description, stats, ammo types).
+	-- Created last so it is drawn on top of the window.
+	if utils_ui and utils_ui.UIInfoItem then
+		local ok, info = pcall(function() return utils_ui.UIInfoItem(self) end)
+		if ok and info then
+			self.item_info = info
+		end
+	end
 end
 
 function BarterDialog:InitCallbacks()
@@ -128,28 +213,13 @@ function BarterDialog:InitCallbacks()
 		end
 	end
 
-	for i = 1, 3 do
-		self:AddCallback("list_" .. i, ui_events.LIST_ITEM_CLICKED,
-			function(obj) obj:SelectRow(i) end, self)
-	end
+	self:AddCallback("btn_strip_left", ui_events.BUTTON_CLICKED,
+		function(obj) obj:ScrollStrip(-1) end, self)
+	self:AddCallback("btn_strip_right", ui_events.BUTTON_CLICKED,
+		function(obj) obj:ScrollStrip(1) end, self)
 
 	self:AddCallback("btn_trade", ui_events.BUTTON_CLICKED, self.OnTrade, self)
 	self:AddCallback("btn_close", ui_events.BUTTON_CLICKED, self.OnClose, self)
-end
-
--------------------------------------------------------------------------------
--- helpers
--------------------------------------------------------------------------------
-local function item_name(section)
-	local name
-	if pcall(function() name = ui_item.get_sec_name(section) end) and name and name ~= "" then
-		return name
-	end
-	local raw
-	if pcall(function() raw = ini_sys:r_string_ex(section, "inv_name") end) and raw then
-		return game.translate_string(raw)
-	end
-	return section
 end
 
 function BarterDialog:SetStatus(text, good)
@@ -161,7 +231,7 @@ function BarterDialog:SetStatus(text, good)
 	end
 end
 
---- One line describing the requirement currently being looked at.
+--- Token counts currently in the actor's backpack.
 function BarterDialog:RefreshHeader()
 	local parts = {}
 	for _, rec in ipairs(barter_core.token_summary()) do
@@ -173,42 +243,205 @@ function BarterDialog:RefreshHeader()
 	end
 end
 
--------------------------------------------------------------------------------
--- list filling
--------------------------------------------------------------------------------
---- Recolour the rows without rebuilding the lists (keeps scroll and selection).
-function BarterDialog:RefreshRowColors()
-	for i = 1, 3 do
-		for _, row in ipairs(self.row_objects[i] or {}) do
-			if row.entry then
-				local ok = barter_core.check(row.entry)
-				local clr = ok and COLOR_OK or COLOR_LOCKED
-				pcall(function() row:SetTextColor(clr) end)
-				pcall(function() row.txt:SetTextColor(clr) end)
+-- -------------------------------------------------------------------------------
+-- offer cards on the horizontal strip
+-- -------------------------------------------------------------------------------
+function BarterDialog:StyleCard(card)
+	local entry = card.entry
+	local ok = barter_core.check(entry)
+	local selected = (self.active_entry == entry)
+	local name_clr = selected and COLOR_ACTIVE or (ok and COLOR_OK or COLOR_LOCKED)
+
+	pcall(function() card.name:TextControl():SetTextColor(name_clr) end)
+	pcall(function() card.icon:SetTextureColor(ok and COLOR_ICON_OK or COLOR_ICON_DIM) end)
+	pcall(function() card.bg:SetTextureColor(selected and COLOR_CARD_SEL or COLOR_CARD_NORM) end)
+end
+
+function BarterDialog:RefreshCardColors()
+	for _, card in ipairs(self.active_cards or {}) do
+		self:StyleCard(card)
+	end
+end
+
+--- Build (once per class) and cache the ordered card strip of a class:
+--- tier 1 offers first, then tier 2, then tier 3, cheapest to strongest.
+function BarterDialog:GetClassStrip(klass)
+	local strip = self.strip_cache[klass]
+	if strip then return strip end
+
+	strip = { cards = {}, groups = {}, count = 0, max_index = 0 }
+	local index = 0
+
+	for tier = 1, 3 do
+		local offers = barter_core.get_offers_for(klass, tier)
+		if #offers > 0 then
+			strip.groups[#strip.groups + 1] = {
+				tier = tier,
+				start = index,
+				count = #offers,
+			}
+			for _, entry in ipairs(offers) do
+				local bg = self.xml:InitStatic("card_bg", self.strip_layer)
+				bg:SetWndSize(vector2():set(CARD_W, CARD_H))
+				pcall(function() bg:SetStretchTexture(true) end)
+
+				local icon = self.xml:InitStatic("card_icon", bg)
+				local name = self.xml:InitStatic("card_name", bg)
+				pcall(function() name:SetWndPos(vector2():set(CARD_TEXT_X, CARD_TEXT_Y)) end)
+				pcall(function() name:SetWndSize(vector2():set(CARD_TEXT_W, CARD_TEXT_H)) end)
+				pcall(function()
+					local tc = name:TextControl()
+					if tc then
+						tc:SetText(item_name(entry.item))
+						pcall(function() tc:SetEllipsis(true) end)
+					end
+				end)
+				pcall(function() set_item_icon(icon, entry.item) end)
+
+				bg:Show(false)
+				strip.cards[#strip.cards + 1] = {
+					entry = entry,
+					bg = bg,
+					icon = icon,
+					name = name,
+					index = index,
+				}
+				index = index + 1
+			end
+		end
+	end
+
+	strip.count = index
+	strip.max_index = math.max(0, index - CARDS_VISIBLE)
+	self.strip_cache[klass] = strip
+	return strip
+end
+
+function BarterDialog:SetClassStrip(klass)
+	if self.active_strip then
+		for _, card in ipairs(self.active_strip.cards) do
+			card.bg:Show(false)
+		end
+	end
+	self.active_strip = self:GetClassStrip(klass)
+	self.active_cards = self.active_strip.cards
+	self.strip_index = 0
+	self.drag = nil
+	if self.item_info then
+		pcall(function() self.item_info:Update() end)
+	end
+	self:RefreshStrip()
+end
+
+function BarterDialog:ClampStripIndex()
+	local max_index = self.active_strip and self.active_strip.max_index or 0
+	if self.strip_index < 0 then self.strip_index = 0 end
+	if self.strip_index > max_index then self.strip_index = max_index end
+end
+
+--- Place the visible window of cards and tier captions.
+function BarterDialog:RefreshStrip()
+	local strip = self.active_strip
+	if not strip then return end
+
+	self:ClampStripIndex()
+	local first = self.strip_index
+	local last = first + CARDS_VISIBLE - 1
+
+	for _, card in ipairs(strip.cards) do
+		local idx = card.index
+		if idx >= first and idx <= last then
+			local x = STRIP_X + (idx - first) * CARD_STEP
+			card.bg:SetWndPos(vector2():set(x, CARDS_Y))
+			card.bg:Show(true)
+			self:StyleCard(card)
+		else
+			card.bg:Show(false)
+		end
+	end
+
+	self:UpdateStripHeaders()
+	self:UpdateScrollButtons()
+end
+
+function BarterDialog:UpdateStripHeaders()
+	local strip = self.active_strip
+	if not strip then return end
+
+	local first = self.strip_index
+	local view_left = STRIP_X
+	local view_right = STRIP_X + STRIP_W
+
+	for tier = 1, 3 do
+		local hdr = self.tier_headers[tier]
+		local group = nil
+		for _, g in ipairs(strip.groups) do
+			if g.tier == tier then group = g break end
+		end
+
+		if hdr then
+			if group then
+				local g_left = STRIP_X + (group.start - first) * CARD_STEP
+				local g_right = g_left + group.count * CARD_STEP - CARD_GAP
+				local vis_l = math.max(g_left, view_left)
+				local vis_r = math.min(g_right, view_right)
+				if vis_r > vis_l then
+					hdr:SetWndPos(vector2():set(vis_l, HEADER_Y))
+					hdr:SetWndSize(vector2():set(vis_r - vis_l, HEADER_H))
+					local def = barter_core.get_tier(tier)
+					local tc = hdr:TextControl()
+					if tc then
+						tc:SetText(game.translate_string(def and def.name or "?"))
+						tc:SetTextColor(TIER_COLORS[tier] or COLOR_IDLE)
+					end
+					hdr:Show(true)
+				else
+					hdr:Show(false)
+				end
+			else
+				hdr:Show(false)
 			end
 		end
 	end
 end
 
-function BarterDialog:FillLists()
-	for i = 1, 3 do
-		local lb = self.lists[i]
-		lb:RemoveAll()
-		self.rows[i] = {}
-		self.row_objects[i] = {}
-		for _, entry in ipairs(barter_core.get_offers_for(self.active_class, i)) do
-			local row = barter_row(ROW_HEIGHT, entry)
-			row:SetWndSize(vector2():set(246, ROW_HEIGHT))
-			local ok = barter_core.check(entry)
-			local clr = ok and COLOR_OK or COLOR_LOCKED
-			pcall(function() row:SetTextColor(clr) end)
-			pcall(function() row.txt:SetTextColor(clr) end)
-			row.txt:SetText(string.format("%s  [%d]", item_name(entry.item), entry.tokens))
-			lb:AddExistingItem(row)
-			self.rows[i][#self.rows[i] + 1] = entry
-			self.row_objects[i][#self.row_objects[i] + 1] = row
+function BarterDialog:UpdateScrollButtons()
+	local can_left = self.strip_index > 0
+	local can_right = self.active_strip and self.strip_index < self.active_strip.max_index
+	if self.btn_strip_left then
+		local ctrl = self.btn_strip_left:TextControl()
+		if ctrl then ctrl:SetTextColor(can_left and COLOR_ACTIVE or COLOR_LOCKED) end
+	end
+	if self.btn_strip_right then
+		local ctrl = self.btn_strip_right:TextControl()
+		if ctrl then ctrl:SetTextColor(can_right and COLOR_ACTIVE or COLOR_LOCKED) end
+	end
+end
+
+function BarterDialog:ScrollStrip(delta)
+	if not self.active_strip then return end
+	local old = self.strip_index
+	self.strip_index = old + delta
+	self:ClampStripIndex()
+	if self.strip_index ~= old then
+		self:RefreshStrip()
+	end
+end
+
+function BarterDialog:CardUnderCursor()
+	for _, card in ipairs(self.active_cards or {}) do
+		if card.bg:IsShown() and card.bg:IsCursorOverWindow() then
+			return card
 		end
 	end
+end
+
+function BarterDialog:SelectCard(card)
+	if not card or not card.entry then return end
+	self.active_entry = card.entry
+	self:SetStatus("", true)
+	self:RefreshCardColors()
+	self:ShowDetail()
 end
 
 function BarterDialog:SelectClass(klass)
@@ -217,7 +450,7 @@ function BarterDialog:SelectClass(klass)
 	self.active_entry = nil
 	self:SetStatus("", true)
 	self:HighlightTab()
-	self:FillLists()
+	self:SetClassStrip(klass)
 	self:ShowDetail()
 end
 
@@ -230,19 +463,9 @@ function BarterDialog:HighlightTab()
 	end
 end
 
-function BarterDialog:SelectRow(index)
-	local lb = self.lists[index]
-	local item = lb and lb:GetSelectedItem()
-	if item and item.entry then
-		self.active_entry = item.entry
-		self:SetStatus("", true)
-		self:ShowDetail()
-	end
-end
-
--------------------------------------------------------------------------------
+-- -------------------------------------------------------------------------------
 -- detail strip
--------------------------------------------------------------------------------
+-- -------------------------------------------------------------------------------
 function BarterDialog:ShowDetail()
 	local entry = self.active_entry
 	if not entry then
@@ -277,9 +500,9 @@ function BarterDialog:ShowDetail()
 	self.detail_req:TextControl():SetTextColor(ok and COLOR_OK or COLOR_LOCKED)
 end
 
--------------------------------------------------------------------------------
+-- -------------------------------------------------------------------------------
 -- actions
--------------------------------------------------------------------------------
+-- -------------------------------------------------------------------------------
 function BarterDialog:OnTrade()
 	if not self.active_entry then
 		self:SetStatus(game.translate_string("st_barter_msg_no_entry"), false)
@@ -288,11 +511,15 @@ function BarterDialog:OnTrade()
 	local ok, msg = barter_core.trade(self.active_entry)
 	self:SetStatus(game.translate_string(msg or "st_barter_msg_failed"), ok)
 	self:RefreshHeader()
-	self:FillLists()
+	self:RefreshCardColors()
 	self:ShowDetail()
 end
 
 function BarterDialog:HideMenu()
+	self.drag = nil
+	if self.item_info then
+		pcall(function() self.item_info:Update() end)
+	end
 	if self:IsShown() then
 		self:HideDialog()
 	end
@@ -303,9 +530,86 @@ function BarterDialog:OnClose()
 	self:HideMenu()
 end
 
+-- -------------------------------------------------------------------------------
+-- hover tooltip, drag scrolling and keyboard
+-- -------------------------------------------------------------------------------
+--- Show the inventory item info tooltip for the card under the cursor.
+function BarterDialog:UpdateHover()
+	if not self.item_info then return end
+	if self.drag then
+		pcall(function() self.item_info:Update() end)
+		return
+	end
+
+	local card = self:CardUnderCursor()
+	if card then
+		pcall(function() self.item_info:Update(nil, card.entry.item) end)
+	else
+		pcall(function() self.item_info:Update() end)
+	end
+end
+
+--- Mouse-drag scrolling: the drag distance is converted into card steps.
+function BarterDialog:UpdateDrag()
+	if not self.drag or not self.active_strip then return end
+
+	local pos = GetCursorPosition()
+	local dx = self.drag.start_x - pos.x
+	local steps = dx / CARD_STEP
+	local delta = steps >= 0 and math.floor(steps + 0.5) or math.ceil(steps - 0.5)
+
+	local wanted = self.drag.start_index + delta
+	if wanted < 0 then wanted = 0 end
+	if wanted > self.active_strip.max_index then wanted = self.active_strip.max_index end
+
+	if wanted ~= self.strip_index then
+		self.strip_index = wanted
+		self:RefreshStrip()
+	end
+end
+
+function BarterDialog:OnKeyboard(dik, keyboard_action)
+	local res = CUIScriptWnd.OnKeyboard(self, dik, keyboard_action)
+	if not self:IsShown() then return res end
+
+	if keyboard_action == ui_events.WINDOW_KEY_PRESSED then
+		if dik == DIK_keys.MOUSE_1 then
+			local pos = GetCursorPosition()
+			if pos.x >= STRIP_X and pos.x <= STRIP_X + STRIP_W
+				and pos.y >= STRIP_TOP and pos.y <= STRIP_TOP + STRIP_H then
+				self.drag = {
+					start_x = pos.x,
+					start_index = self.strip_index,
+					card = self:CardUnderCursor(),
+				}
+			end
+		elseif dik == DIK_keys.DIK_LEFT then
+			self:ScrollStrip(-1)
+		elseif dik == DIK_keys.DIK_RIGHT then
+			self:ScrollStrip(1)
+		end
+	elseif keyboard_action == ui_events.WINDOW_KEY_RELEASED then
+		if dik == DIK_keys.MOUSE_1 and self.drag then
+			local drag = self.drag
+			self.drag = nil
+			local pos = GetCursorPosition()
+			if math.abs(pos.x - drag.start_x) < 8 and drag.card then
+				self:SelectCard(drag.card)
+			end
+		end
+	end
+
+	return res
+end
+
 function BarterDialog:Update()
 	CUIScriptWnd.Update(self)
 	if not self:IsShown() then return end
+
+	-- scrolling and tooltip follow the cursor every frame, independent of
+	-- the 500 ms refresh of token counts / availability colours
+	self:UpdateDrag()
+	self:UpdateHover()
 
 	local now
 	if pcall(function() now = time_global() end) and now then
@@ -313,7 +617,7 @@ function BarterDialog:Update()
 		self.next_refresh = now + 500
 	end
 	self:RefreshHeader()
-	self:RefreshRowColors()
+	self:RefreshCardColors()
 	self:ShowDetail()
 end
 
@@ -326,16 +630,19 @@ function BarterDialog:ShowMenu()
 	self.active_entry = nil
 	self.caption:TextControl():SetText(game.translate_string("st_barter_menu_title"))
 	self:HighlightTab()
-	self:FillLists()
+	self:SetClassStrip(self.active_class)
 	self:RefreshHeader()
 	self:SetStatus(game.translate_string("st_barter_hint"), true)
+	if self.item_info then
+		pcall(function() self.item_info:Update() end)
+	end
 	self:ShowDialog(true)
 	pcall(function() Register_UI("BarterDialog", "barter_ui") end)
 end
 
--------------------------------------------------------------------------------
+-- -------------------------------------------------------------------------------
 -- entry point
--------------------------------------------------------------------------------
+-- -------------------------------------------------------------------------------
 function open()
 	if not db.actor then return end
 

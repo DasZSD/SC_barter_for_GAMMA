@@ -151,17 +151,35 @@ Junk artefacts never enter `barter_artifacts.ltx`.
 
 * title bar + token summary line
 * two rows of tab buttons (`tab_*`) - weapons first, suits second
-* three tier column headers with `>` arrows between them, then three
-  `CUIListBox` columns (`list_1..3`)
+* a single horizontal offer strip (`strip_layer`) instead of lists, with
+  `btn_strip_left` / `btn_strip_right` paging buttons on its sides and three
+  `strip_tier_hdr` captions spanning the matching tier groups
 * detail strip: selected item name + tier, requirement line, status line
 * `btn_trade`, `btn_close`
 
-`barter_ui.script` creates every control as a child of the root window
+`barter_ui.script` creates the window controls as children of the root window
 (`self`) so the XML coordinates are absolute. Text fields use `InitStatic`
-(CUIStatic -> `TextControl()`) as in `laser_settings_ui.script`. Rows are
-`barter_row(CUIListBoxItem)` subclasses following the `ui_trading_computer`
-pattern; `SetTextColor` on both the item and its text item marks affordable
-(green) and locked (grey) offers. The window is registered with
+(CUIStatic -> `TextControl()`) as in `laser_settings_ui.script`. Offers are
+not `CUIListBoxItem` rows any more: for each class the script builds one cached
+strip of offer cards (`GetClassStrip`) ordered by tier (1 -> 2 -> 3, cheapest
+first inside a tier), so all tiers share one horizontal strip read left to
+right from weak to strong. Four cards (`card_bg` template: 196x76 px, 20 px
+gap, 76x44 px `card_icon` box, `card_name` to its right) fit in the 844 px
+viewport; the strip scrolls by one card step via the side buttons, mouse drag
+or the Left/Right arrow keys. The icon is cropped from the item's own
+`icons_texture` / `inv_grid_*` cell via `utils_xml.get_item_axis` and scaled to
+fit, exactly like the inventory and trader grids. `StyleCard` tints the card,
+name and icon to mark selected, affordable (green) and locked (grey) offers;
+the token price is shown only in the detail strip when an offer is selected.
+Clicking a card selects it (a click is a mouse press/release that moved less
+than 8 px; a longer drag scrolls the strip).
+
+Hovering an offer card shows the same `utils_ui.UIInfoItem` tooltip the
+inventory uses, called with `Update(nil, section)` so it renders the section's
+name, weight, description, weapon/outfit stats and ammo types without needing
+a spawned game object. The tooltip is attached as the last child of the window
+so it draws on top; `UpdateHover` runs every frame while the 500 ms refresh of
+the header/colours stays throttled. The window is registered with
 `Register_UI("BarterDialog", "barter_ui")` / `Unregister_UI("BarterDialog")`.
 
 ## 5. Dialogs and DXML

@@ -1,7 +1,8 @@
 <w>
 	<!--
-	     Barter window: three tier columns, left to right, one class tab
-	     at a time.  1024x768 base resolution, laid out for both 4:3 and 16:9.
+	     Barter window: one horizontal strip of offer cards per class tab,
+	     ordered left to right from Novice to Veteran.  1024x768 base
+	     resolution, laid out for both 4:3 and 16:9.
 	-->
 	<main x="0" y="0" width="1024" height="768"/>
 
@@ -65,45 +66,16 @@
 		<texture>ui_button_ordinary</texture>
 	</tab_armor_scientific>
 
-	<!-- tier column headers: the progression tree reads left to right -->
-	<hdr_1 x="82" y="182" width="250" height="20">
-		<text font="letterica18" r="200" g="200" b="160" a="255" align="c" vert_align="c">st_barter_tier_1</text>
-	</hdr_1>
-	<hdr_2 x="387" y="182" width="250" height="20">
-		<text font="letterica18" r="200" g="180" b="140" a="255" align="c" vert_align="c">st_barter_tier_2</text>
-	</hdr_2>
-	<hdr_3 x="692" y="182" width="250" height="20">
-		<text font="letterica18" r="210" g="160" b="140" a="255" align="c" vert_align="c">st_barter_tier_3</text>
-	</hdr_3>
-
-	<arrow_1 x="336" y="182" width="47" height="20">
-		<text font="letterica18" r="120" g="120" b="120" a="255" align="c" vert_align="c">></text>
-	</arrow_1>
-	<arrow_2 x="641" y="182" width="47" height="20">
-		<text font="letterica18" r="120" g="120" b="120" a="255" align="c" vert_align="c">></text>
-	</arrow_2>
-
-	<list_1 x="82" y="204" width="250" height="352" can_select="1">
-		<list_font r="190" g="190" b="190" font="letterica16"/>
-		<text_color>
-			<e r="255" g="255" b="255"/>
-			<d r="110" g="110" b="110"/>
-		</text_color>
-	</list_1>
-	<list_2 x="387" y="204" width="250" height="352" can_select="1">
-		<list_font r="190" g="190" b="190" font="letterica16"/>
-		<text_color>
-			<e r="255" g="255" b="255"/>
-			<d r="110" g="110" b="110"/>
-		</text_color>
-	</list_2>
-	<list_3 x="692" y="204" width="250" height="352" can_select="1">
-		<list_font r="190" g="190" b="190" font="letterica16"/>
-		<text_color>
-			<e r="255" g="255" b="255"/>
-			<d r="110" g="110" b="110"/>
-		</text_color>
-	</list_3>
+	<!-- horizontal offer strip: cards are created inside strip_layer by
+	     barter_ui.script; arrow buttons page the strip left / right -->
+	<btn_strip_left x="64" y="330" width="24" height="64" check_mode="0">
+		<text font="letterica18" r="200" g="200" b="200" a="255" align="c" vert_align="c">&lt;</text>
+		<texture>ui_button_ordinary</texture>
+	</btn_strip_left>
+	<btn_strip_right x="936" y="330" width="24" height="64" check_mode="0">
+		<text font="letterica18" r="200" g="200" b="200" a="255" align="c" vert_align="c">&gt;</text>
+		<texture>ui_button_ordinary</texture>
+	</btn_strip_right>
 
 	<!-- selected offer -->
 	<detail_frame x="82" y="562" width="860" height="82" stretch="1">
@@ -131,4 +103,19 @@
 	<hint x="92" y="658" width="530" height="30">
 		<text font="letterica16" r="140" g="140" b="140" a="255" vert_align="c">st_barter_hint</text>
 	</hint>
+
+	<!-- Templates for the horizontal offer strip built by barter_ui.script:
+	     transparent layer holding all cards, a tier caption, one offer card
+	     (background + inventory-style icon + item name). -->
+	<strip_layer x="0" y="0" width="1024" height="768"/>
+	<strip_tier_hdr x="0" y="0" width="200" height="24">
+		<text font="letterica18" r="220" g="220" b="220" a="255" align="c" vert_align="c"></text>
+	</strip_tier_hdr>
+	<card_bg x="0" y="0" width="196" height="76">
+		<texture>ui_button_ordinary</texture>
+	</card_bg>
+	<card_icon x="0" y="0" width="76" height="44"/>
+	<card_name x="0" y="0" width="104" height="24">
+		<text font="letterica16" r="200" g="200" b="200" a="255" vert_align="c"></text>
+	</card_name>
 </w>
