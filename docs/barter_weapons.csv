@@ -1,0 +1,281 @@
+﻿tier,class,name,item,caliber,tokens,patches,parts
+Veteran,Grenade Launcher,M79,wpn_m79,m209,2,1,1
+Veteran,Grenade Launcher,RG-6,wpn_rg-6,vog-25,6,2,2
+Veteran,Grenade Launcher,RPG-7,wpn_rpg7,og-7b,10,3,3
+Experienced,Melee,OTs-4 Combat Knife,wpn_knife6,knife_4,2,1,1
+Veteran,Melee,Kukri,wpn_knife8,knife_4,2,1,1
+Veteran,Melee,Monolith Blade,wpn_knife7,knife_4,6,2,2
+Veteran,Melee,Gerber Tomahawk,wpn_knife9,knife_4,10,3,3
+Veteran,Machine Gun,PKM,wpn_pkm_siber,7.62x54,2,1,1
+Veteran,Machine Gun,RPD,wpn_rpd,7.62x39,4,1,1
+Veteran,Machine Gun,RPK,wpn_rpk,7.62x39,5,2,2
+Veteran,Machine Gun,RPK-74N,wpn_rpk74,5.45x39,7,2,2
+Veteran,Machine Gun,M249 SAW,wpn_m249,5.56x45,8,3,3
+Veteran,Machine Gun,PKP Pecheneg,wpn_pkp_siber,7.62x54,10,3,3
+Novice,Pistol,Colt M1911,wpn_colt1911,11.43x23,2,1,1
+Novice,Pistol,Fort-17,wpn_fort,9x18,2,1,1
+Novice,Pistol,PMM,wpn_pmm,9x18,3,1,1
+Novice,Pistol,TT-33,wpn_tt33,7.62x25,3,1,1
+Novice,Pistol,APS,wpn_aps,9x18,4,2,2
+Novice,Pistol,Beretta M9A3,wpn_beretta,9x19,4,2,2
+Novice,Pistol,��-33 7.62x25 ��,wpn_tt33_modern,7.62x25,4,1,1
+Novice,Pistol,Colt M1911 (alternate),wpn_colt1911_alt,11.43x23,5,2,2
+Novice,Pistol,L.A.R. Grizzly Win Mag .357,wpn_colt1911_camo,357,5,2,2
+Novice,Pistol,Colt M1911,wpn_colt1911_n,11.43x23,6,2,2
+Novice,Pistol,Kimber Desert Warrior,wpn_colt_kimber,11.43x23,6,2,2
+Novice,Pistol,Fort-17,wpn_fort17,9x18,6,2,2
+Novice,Pistol,Glock 17,wpn_glock17,9x19,7,2,2
+Novice,Pistol,Browning Hi-Power,wpn_hpsa,9x19,7,2,2
+Novice,Pistol,Browning Hi-Power (alternate),wpn_hpsa_alt,9x19,8,2,2
+Novice,Pistol,OTs-02 Kiparis,wpn_kiparis,9x18,8,2,2
+Novice,Pistol,Silenced Pistol PB 9x18,wpn_pb,9x18,8,3,3
+Novice,Pistol,PB (modern),wpn_pb_custom,9x18,9,3,3
+Novice,Pistol,PM,wpn_pm,9x18,9,3,3
+Novice,Pistol,HK MK23,wpn_usp,11.43x23,10,3,3
+Novice,Pistol,Walther P99,wpn_walther,9x19,10,3,3
+Experienced,Pistol,APS Stechkin,wpn_aps_bas,9x18,2,1,1
+Experienced,Pistol,Beretta 92F (alternate),wpn_beretta_alt,9x19,2,1,1
+Experienced,Pistol,Beretta 92F (camouflaged),wpn_beretta_camo,9x19,3,1,1
+Experienced,Pistol,Colt 1911 Nightsword Custom (NSC),wpn_colt1911_custom,11.43x23,3,1,1
+Experienced,Pistol,Colt M1911 (Duty camouflage),wpn_colt1911_duty,11.43x23,3,1,1
+Experienced,Pistol,Colt M1911 (new),wpn_colt1911_new,11.43x23,4,1,1
+Experienced,Pistol,CZ 52,wpn_cz52,7.62x25,4,1,1
+Experienced,Pistol,Desert Eagle,wpn_desert_eagle,357,4,2,2
+Experienced,Pistol,Glock 19,wpn_glock,9x19,5,2,2
+Experienced,Pistol,"Glock 17 ""Bruder""",wpn_glock17_m1,9x19,5,2,2
+Experienced,Pistol,HS2000,wpn_glock_custom,9x19,5,2,2
+Experienced,Pistol,Glock 19 (alternate),wpn_glock_modern,9x19,6,2,2
+Experienced,Pistol,Gsh-18,wpn_gsh18,9x19,6,2,2
+Experienced,Pistol,Gsh-18 (custom),wpn_gsh18_custom,9x18,6,2,2
+Experienced,Pistol,MP-412 Rex,wpn_mp412,357,6,2,2
+Experienced,Pistol,MP-443 Grach,wpn_mp443,9x19,7,2,2
+Experienced,Pistol,"OTs-33 ""Pernach""",wpn_oc33,9x18,7,2,2
+Experienced,Pistol,Ceremonial Makarov PM,wpn_pm_actor,9x18,7,2,2
+Experienced,Pistol,PM (custom),wpn_pm_custom,9x18,8,2,2
+Experienced,Pistol,SIG P220,wpn_sig220,11.43x23,8,3,3
+Experienced,Pistol,SIG P220 (custom),wpn_sig220_custom,11.43x23,8,3,3
+Experienced,Pistol,SIG P220,wpn_sig220_n,11.43x23,9,3,3
+Experienced,Pistol,USP45 (custom),wpn_usp_custom,11.43x23,9,3,3
+Experienced,Pistol,USP Match,wpn_usp_match,11.43x23,9,3,3
+Experienced,Pistol,Walther P99 (custom),wpn_walther_custom,9x19,10,3,3
+Experienced,Pistol,Walther P99,wpn_walther_p99,9x19,10,3,3
+Veteran,Pistol,APB silenced,wpn_apb,9x18,2,1,1
+Veteran,Pistol,Beretta 92F,wpn_beretta_modern,9x19,3,1,1
+Veteran,Pistol,Colt M1911 (merc camouflage),wpn_colt1911_merc,11.43x23,3,1,1
+Veteran,Pistol,Colt M1911 (modern),wpn_colt1911_modern,11.43x23,4,1,1
+Veteran,Pistol,Korth Custom 4,wpn_korth,11.43x23,4,2,2
+Veteran,Pistol,Lebedev PL-15 9x19 pistol,wpn_pl15_tan,9x19,5,2,2
+Veteran,Pistol,SIG P226R,wpn_sig226,9x19,5,2,2
+Veteran,Pistol,FN Five-seveN,wpn_fn57,5.7x28,6,2,2
+Veteran,Pistol,HK USP Tactical .45 ACP,wpn_usp_tac_45,11.43x23,6,2,2
+Veteran,Pistol,FNP-45,wpn_fnp45,11.43x23,7,2,2
+Veteran,Pistol,FNP-45 (custom),wpn_fnp45_custom,11.43x23,7,2,2
+Veteran,Pistol,FNX-45 Tactical,wpn_fnx45,11.43x23,8,2,2
+Veteran,Pistol,FNX-45 Tactical (alternate),wpn_fnx45_alt,11.43x23,8,3,3
+Veteran,Pistol,FNX-45 Tactical,wpn_fnx45_custom,11.43x23,9,3,3
+Veteran,Pistol,Kimber Rapide .45 ACP,wpn_korth_custom,11.43x23,9,3,3
+Veteran,Pistol,Serdyukov SR-1MP Gyurza 9x21 pistol,wpn_sr1m,9x21,10,3,3
+Novice,Assault Rifle,Karabiner 98 Kurz,wpn_k98,7.92x33,2,1,1
+Experienced,Assault Rifle,9A-91,wpn_9a91,9x39,2,1,1
+Experienced,Assault Rifle,ADAR 2-15,wpn_adar2_15,5.56x45,2,1,1
+Experienced,Assault Rifle,AK-101,wpn_ak101,5.56x45,3,1,1
+Experienced,Assault Rifle,AK-101 (camouflaged),wpn_ak101_camo,5.56x45,3,1,1
+Experienced,Assault Rifle,AK-102,wpn_ak102,5.56x45,3,1,1
+Experienced,Assault Rifle,AK-103,wpn_ak103,7.62x39,3,1,1
+Experienced,Assault Rifle,AK-105,wpn_ak105,5.45x39,4,1,1
+Experienced,Assault Rifle,AK-12,wpn_ak12_ac10632,5.45x39,4,1,1
+Experienced,Assault Rifle,AK 5C,wpn_ak5c_bas,5.56x45,4,2,2
+Experienced,Assault Rifle,AK-74N,wpn_ak74,5.45x39,4,2,2
+Experienced,Assault Rifle,AK-74M,wpn_ak74m,5.45x39,5,2,2
+Experienced,Assault Rifle,"AK-74M ""Venom""",wpn_ak74m_beard,5.45x39,5,2,2
+Experienced,Assault Rifle,AKS-74UN,wpn_ak74u,5.45x39,5,2,2
+Experienced,Assault Rifle,AKMSN (alternate),wpn_akms_alt,7.62x39,6,2,2
+Experienced,Assault Rifle,AKS-74N (new),wpn_aks74_new,5.45x39,6,2,2
+Experienced,Assault Rifle,Steyr AUG A1,wpn_aug,5.56x45,6,2,2
+Experienced,Assault Rifle,Steyr AUG A1 (custom),wpn_aug_custom,5.56x45,6,2,2
+Experienced,Assault Rifle,Steyr AUG A3 9mm,wpn_aug_freedom,9x19,7,2,2
+Experienced,Assault Rifle,SA-58 AUS,wpn_fal_aus,7.62x51,7,2,2
+Experienced,Assault Rifle,G36,wpn_g36v_rwap,5.56x45,7,2,2
+Experienced,Assault Rifle,OC-14 Groza,wpn_groza,9x39,8,2,2
+Experienced,Assault Rifle,L85A2,wpn_l85_m2,5.56x45,8,2,2
+Experienced,Assault Rifle,LR-300ML,wpn_lr300,5.56x45,8,3,3
+Experienced,Assault Rifle,M4A1 RAS,wpn_m4,5.56x45,8,3,3
+Experienced,Assault Rifle,M4A1,wpn_m4a1_siber,5.56x45,9,3,3
+Experienced,Assault Rifle,SKS,wpn_sks,7.62x39,9,3,3
+Experienced,Assault Rifle,SKS (modern),wpn_sks_modern,7.62x39,9,3,3
+Experienced,Assault Rifle,Type 63,wpn_type63,7.62x39,9,3,3
+Experienced,Assault Rifle,VSS Vintorez,wpn_vintorez_n1,9x39,10,3,3
+Experienced,Assault Rifle,CAR-15,wpn_xm4,5.56x45,10,3,3
+Veteran,Assault Rifle,AN-94,wpn_abakan_n,5.45x39,2,1,1
+Veteran,Assault Rifle,Galil ACE-21,wpn_ace21,5.56x45,2,1,1
+Veteran,Assault Rifle,AEK-971,wpn_aek,5.45x39,2,1,1
+Veteran,Assault Rifle,AEK-971 (Duty camouflage),wpn_aek_camo_1p29,5.45x39,2,1,1
+Veteran,Assault Rifle,"AK-12 ""Monolith""",wpn_ak12_custom,5.45x39,2,1,1
+Veteran,Assault Rifle,AK-12,wpn_ak12_m1,5.45x39,3,1,1
+Veteran,Assault Rifle,"AK-74 ""PMC""",wpn_ak74_pmc,5.45x39,3,1,1
+Veteran,Assault Rifle,AK-74M (camouflaged),wpn_ak74m_camo,5.45x39,3,1,1
+Veteran,Assault Rifle,ASh-12.7,wpn_ash12,12.7x55,3,1,1
+Veteran,Assault Rifle,Thales EF88,wpn_aug_merc,5.56x45,3,1,1
+Veteran,Assault Rifle,BRN-180,wpn_brn180,7.62x39,3,1,1
+Veteran,Assault Rifle,SA-58 OSW,wpn_fal_sa58_osw,7.62x51,3,1,1
+Veteran,Assault Rifle,FN FNC,wpn_fnc,5.56x45,3,1,1
+Veteran,Assault Rifle,G36K,wpn_g36ka4_rwap,5.56x45,3,1,1
+Veteran,Assault Rifle,Galil AR,wpn_galil,7.62x51,4,1,1
+Veteran,Assault Rifle,Galil AR (custom),wpn_galil_custom,7.62x51,4,1,1
+Veteran,Assault Rifle,Galil AR (modern),wpn_galil_modern,7.62x51,4,1,1
+Veteran,Assault Rifle,Mauser 98k Forester mk.1,wpn_k98_mod,7.92x33,4,1,1
+Veteran,Assault Rifle,L85A1,wpn_l85,5.56x45,4,1,1
+Veteran,Assault Rifle,L85A1 (alternate),wpn_l85_alt,5.56x45,4,2,2
+Veteran,Assault Rifle,L85A1 (custom),wpn_l85_custom,5.56x45,4,2,2
+Veteran,Assault Rifle,L85A2,wpn_l85a2,5.56x45,4,2,2
+Veteran,Assault Rifle,L85A2 (alternate),wpn_l85a2_alt,5.56x45,4,2,2
+Veteran,Assault Rifle,L85A2 (custom),wpn_l85a2_custom,5.56x45,5,2,2
+Veteran,Assault Rifle,LR-300ML (camouflaged),wpn_lr300_camo,5.56x45,5,2,2
+Veteran,Assault Rifle,LR-300ML (custom),wpn_lr300_custom,5.56x45,5,2,2
+Veteran,Assault Rifle,M16A4,wpn_m16,5.56x45,5,2,2
+Veteran,Assault Rifle,M16A2,wpn_m16a2,5.56x45,5,2,2
+Veteran,Assault Rifle,"M4A1 ""Butcher""",wpn_m4_butcher,5.56x45,5,2,2
+Veteran,Assault Rifle,M4A1 (camouflaged),wpn_m4a1_camo,5.56x45,5,2,2
+Veteran,Assault Rifle,M4A1 (custom),wpn_m4a1_custom,5.56x45,5,2,2
+Veteran,Assault Rifle,M4A1 (Freedom camouflage),wpn_m4a1_freedom,5.56x45,5,2,2
+Veteran,Assault Rifle,RPK-16 LMG,wpn_rpk74_16,5.45x39,6,2,2
+Veteran,Assault Rifle,FN SCAR-H (camouflaged),wpn_scar_custom,7.62x51,6,2,2
+Veteran,Assault Rifle,FN SCAR-H (new),wpn_scar_new,7.62x51,6,2,2
+Veteran,Assault Rifle,SIG SG550,wpn_sig550,5.56x45,6,2,2
+Veteran,Assault Rifle,SIG SG550 (camouflaged),wpn_sig550_camo,5.56x45,6,2,2
+Veteran,Assault Rifle,SIG SG550 (custom),wpn_sig550_custom,5.56x45,6,2,2
+Veteran,Assault Rifle,SIG SG552 Commando,wpn_sig552,5.56x45,6,2,2
+Veteran,Assault Rifle,AS Val,wpn_val,9x39,6,2,2
+Veteran,Assault Rifle,SR-3M Vikhr,wpn_vihr,9x39,6,2,2
+Veteran,Assault Rifle,VSK-94,wpn_vsk94,9x39,6,2,2
+Veteran,Assault Rifle,Galil ACE-52,wpn_ace52,7.62x51,7,2,2
+Veteran,Assault Rifle,"AK-104 ""Alpha""",wpn_ak104_alfa,7.62x39,7,2,2
+Veteran,Assault Rifle,"RD 5.45 Custom ""ISG""",wpn_ak74_isg,5.45x39,7,2,2
+Veteran,Assault Rifle,"RD Quickhatch 5.45 ""ISG""",wpn_ak74u_isg,5.45x39,7,2,2
+Veteran,Assault Rifle,"RD Quickhatch 7.62 ""ISG""",wpn_ak74u_m1_isg,7.62x39,7,2,2
+Veteran,Assault Rifle,AK Alfa,wpn_akm_alfa,7.62x39,7,2,2
+Veteran,Assault Rifle,"RD 706 ""ISG""",wpn_akm_isg,7.62x39,7,2,2
+Veteran,Assault Rifle,AMB-17,wpn_amb17,9x39,7,2,2
+Veteran,Assault Rifle,AR-15 HERA,wpn_ar15_freedom,5.56x45,7,2,2
+Veteran,Assault Rifle,Steyr AUG A1 (modern),wpn_aug_modern,5.56x45,8,2,2
+Veteran,Assault Rifle,Desert Tech MDR 7.62x51,wpn_dtmdr_black,7.62x51,8,2,2
+Veteran,Assault Rifle,FN FAL,wpn_fal,7.62x51,8,2,2
+Veteran,Assault Rifle,FAMAS F3,wpn_famas3,5.56x45,8,2,2
+Veteran,Assault Rifle,FN F2000,wpn_fn2000,5.56x45,8,3,3
+Veteran,Assault Rifle,FN F2000 (camouflaged),wpn_fn2000_camo,5.56x45,8,3,3
+Veteran,Assault Rifle,FN F2000 (customised),wpn_fn2000_custom,5.56x45,8,3,3
+Veteran,Assault Rifle,"FN F2000 ""Competitor""",wpn_fn2000_nimble,5.56x45,8,3,3
+Veteran,Assault Rifle,"OTs-14 Groza ""Storm""",wpn_groza_nimble,5.45x39,8,3,3
+Veteran,Assault Rifle,Howa Type 20,wpn_howa20,5.56x45,9,3,3
+Veteran,Assault Rifle,L85A1 (modern),wpn_l85_modern,5.56x45,9,3,3
+Veteran,Assault Rifle,L85A2 (modern),wpn_l85a2_modern,5.56x45,9,3,3
+Veteran,Assault Rifle,Ruger SR-556,wpn_m4_ru556,5.56x45,9,3,3
+Veteran,Assault Rifle,Mk 14 EBR,wpn_mk14,7.62x51,9,3,3
+Veteran,Assault Rifle,CMMG Mk47 Mutant,wpn_mk47,7.62x39,9,3,3
+Veteran,Assault Rifle,RPK-16 LMG,wpn_rpk74_16_drum,5.45x39,9,3,3
+Veteran,Assault Rifle,FN SCAR-H,wpn_scar,7.62x51,9,3,3
+Veteran,Assault Rifle,AS Val (modern),wpn_val_modern,9x39,9,3,3
+Veteran,Assault Rifle,RD-939,wpn_vintorez_isg,9x39,10,3,3
+Veteran,Assault Rifle,"VSS Vintorez ""Savant""",wpn_vintorez_m1,9x39,10,3,3
+Veteran,Assault Rifle,"VSS Vintorez ""Venal""",wpn_vintorez_m2,9x39,10,3,3
+Veteran,Assault Rifle,XM8,wpn_xm8,5.56x45,10,3,3
+Veteran,Assault Rifle,XM8,wpn_xm8_ac11090,5.56x45,10,3,3
+Novice,Shotgun,TOZ-66 (sawn-off),wpn_bm16,12x70 / 12x76,2,1,1
+Novice,Shotgun,TOZ-66 (alternate sawn-off),wpn_bm16_alt,12x70 / 12x76,3,1,1
+Novice,Shotgun,TOZ-66,wpn_bm16_full,12x70 / 12x76,3,1,1
+Novice,Shotgun,TOZ-66 (alternate),wpn_bm16_full_alt,12x70 / 12x76,4,2,2
+Novice,Shotgun,MTS-255,wpn_eft_mts_255,12x70 / 12x76,5,2,2
+Novice,Shotgun,Ithaca M37 Stakeout,wpn_ithacam37_stakeout_20x70,20x70,6,2,2
+Novice,Shotgun,Mossberg 590A1,wpn_mossberg590_rail,12x70 / 12x76,6,2,2
+Novice,Shotgun,TOZ-106,wpn_toz106,20x70,7,2,2
+Novice,Shotgun,TOZ-106,wpn_toz106_m1,20x70,8,2,2
+Novice,Shotgun,TOZ-34,wpn_toz34,12x70 / 12x76,9,3,3
+Novice,Shotgun,TOZ-34 (decorated),wpn_toz34_decor,12x70 / 12x76,9,3,3
+Novice,Shotgun,TOZ-34 (sawn-off),wpn_toz34_obrez,12x70 / 12x76,10,3,3
+Experienced,Shotgun,Ithaca M37 Defense,wpn_ithacam37_mag,12x70 / 12x76,2,1,1
+Experienced,Shotgun,Ithaca M37 Trenchgun,wpn_ithacam37_trench,12x70 / 12x76,3,1,1
+Experienced,Shotgun,KS-23,wpn_ks23,23x75,4,1,1
+Experienced,Shotgun,MP-133,wpn_mp133,12x70 / 12x76,4,2,2
+Experienced,Shotgun,MP-153,wpn_mp153,12x70 / 12x76,5,2,2
+Experienced,Shotgun,"MP-153 ""Carabineer""",wpn_mp153_m1,12x70 / 12x76,6,2,2
+Experienced,Shotgun,Armsel Protecta,wpn_protecta,12x70 / 12x76,7,2,2
+Experienced,Shotgun,Armsel Protecta,wpn_protecta_aim,12x70 / 12x76,8,2,2
+Experienced,Shotgun,Remington 870,wpn_remington870,12x70 / 12x76,8,3,3
+Experienced,Shotgun,"TOZ-34 ""Chimera Hunter""",wpn_toz34_mark4_23,23x75,9,3,3
+Experienced,Shotgun,TOZ-194,wpn_wincheaster1300,12x70 / 12x76,10,3,3
+Veteran,Shotgun,M1014,wpn_benelli_m1014,12x70 / 12x76,2,1,1
+Veteran,Shotgun,KS-23 Shortie,wpn_ks23_23_up,23x75,3,1,1
+Veteran,Shotgun,KS-23M Drozd,wpn_ks23_kaban,23x75,4,1,1
+Veteran,Shotgun,MP-155,wpn_mp155,12x70 / 12x76,5,2,2
+Veteran,Shotgun,"Saiga-12 ""Nerd""",wpn_saiga12s_m1,12x70 / 12x76,6,2,2
+Veteran,Shotgun,"Saiga-12 ""Merc""",wpn_saiga12s_m2,12x70 / 12x76,6,2,2
+Veteran,Shotgun,SPAS-12,wpn_spas12,12x70 / 12x76,7,2,2
+Veteran,Shotgun,SPAS-12 (custom),wpn_spas12_custom,12x70 / 12x76,8,3,3
+Veteran,Shotgun,RAPTR,wpn_raptr,12x70 / 12x76,9,3,3
+Veteran,Shotgun,KS-12,wpn_saiga12s_isg,12x70 / 12x76,10,3,3
+Novice,SMG,PP-19 Bizon,wpn_bizon_ps01,9x18,2,1,1
+Novice,SMG,MP5A3,wpn_mp5,9x19,3,1,1
+Novice,SMG,MP5A3 (alternate),wpn_mp5_alt,9x19,3,1,1
+Novice,SMG,MP5A3 (custom),wpn_mp5_custom,9x19,4,1,1
+Novice,SMG,MP5SD6 (custom),wpn_mp5sd_custom,9x19,4,2,2
+Novice,SMG,MP5SD6 (new),wpn_mp5sd_new,9x19,5,2,2
+Novice,SMG,PP-2000,wpn_pp2000,9x19,5,2,2
+Novice,SMG,Thompson M1A1,wpn_thompson_m1a1,11.43x23,6,2,2
+Novice,SMG,UDP-9 Carbine,wpn_udp9,9x19,7,2,2
+Novice,SMG,UMP45,wpn_ump45,11.43x23,7,2,2
+Novice,SMG,PP-19-01 Vityaz,wpn_vityaz,9x19,8,2,2
+Novice,SMG,Skorpion vz.61,wpn_vz61,9x19,8,3,3
+Novice,SMG,Skorpion vz.61 (alternate),wpn_vz61_alt,9x18,9,3,3
+Novice,SMG,Skorpion vz.61 (camouflaged),wpn_vz61_camo,9x19,9,3,3
+Novice,SMG,Skorpion vz.61 (Freedom camouflage),wpn_vz61_freedom,9x19,10,3,3
+Experienced,SMG,MP5SD6,wpn_mp5sd,9x19,2,1,1
+Experienced,SMG,Brugger & Thomet MP9,wpn_mp9,9x19,3,1,1
+Experienced,SMG,FN P90,wpn_p90_gs,5.7x28,4,2,2
+Experienced,SMG,PPSh-41,wpn_ppsh41,7.62x25,5,2,2
+Experienced,SMG,PPSh-41 (camo),wpn_ppsh41_rednew,7.62x25,7,2,2
+Experienced,SMG,PPSh-41 (modern),wpn_ppsh41_woodnew,7.62x25,8,2,2
+Experienced,SMG,Thompson Model 1921,wpn_thompson_1921,11.43x23,9,3,3
+Experienced,SMG,UMP45 (custom),wpn_ump45_custom,11.43x23,10,3,3
+Veteran,SMG,SR-2M Veresk,wpn_sr2_m1,9x21,2,1,1
+Veteran,SMG,SR-2M Veresk,wpn_sr2_veresk,9x21,4,1,1
+Veteran,SMG,KRISS Vector,wpn_kriss_vector,11.43x23,5,2,2
+Veteran,SMG,"MP5A3 ""Frasier""",wpn_mp5_nimble,11.43x23,7,2,2
+Veteran,SMG,MP7,wpn_mp7,9x19,8,3,3
+Veteran,SMG,FN P90,wpn_p90gamma,5.7x28,10,3,3
+Novice,Sniper Rifle,SKS,wpn_sks_b,7.62x39,2,1,1
+Experienced,Sniper Rifle,Mosin Nagant,wpn_mosin,7.62x54,2,1,1
+Experienced,Sniper Rifle,Remington 700,wpn_remington700,7.62x51,3,1,1
+Experienced,Sniper Rifle,Steyr Scout 5.56,wpn_steyr_scout,5.56x45,3,1,1
+Experienced,Sniper Rifle,Steyr Scout 7.62,wpn_steyr_scout_big,7.62x51,4,2,2
+Experienced,Sniper Rifle,SV98,wpn_sv98,7.62x54,5,2,2
+Experienced,Sniper Rifle,SVD,wpn_svd,7.62x54,6,2,2
+Experienced,Sniper Rifle,SVD (customised),wpn_svd_custom,7.62x54,6,2,2
+Experienced,Sniper Rifle,SVD,wpn_svd_m1,7.62x54,7,2,2
+Experienced,Sniper Rifle,OTs-03 SVU,wpn_svu,7.62x54,8,2,2
+Experienced,Sniper Rifle,OTs-03 SVU (alternate),wpn_svu_alt,7.62x54,9,3,3
+Experienced,Sniper Rifle,VSSK Vykhlop,wpn_vssk,12.7x55,9,3,3
+Experienced,Sniper Rifle,Winchester Model 1873,wpn_winchester1873,357,10,3,3
+Veteran,Sniper Rifle,DVL-10 M2 Urbana,wpn_dvl10,7.62x51,2,1,1
+Veteran,Sniper Rifle,DVL-10 M1 Saboteur,wpn_dvl10_m1,338_federal,2,1,1
+Veteran,Sniper Rifle,G3A3,wpn_g3,7.62x51,3,1,1
+Veteran,Sniper Rifle,G3SG1,wpn_g3sg1,7.62x51,3,1,1
+Veteran,Sniper Rifle,L96A1,wpn_l96a1,7.62x51,3,1,1
+Veteran,Sniper Rifle,"Remington 700 ""Deer Hunter""",wpn_remington700_lapua700,magnum_300,4,1,1
+Veteran,Sniper Rifle,"Remington 700 ""Magpul PRO""",wpn_remington700_magpul_pro,7.62x51,4,2,2
+Veteran,Sniper Rifle,SIG SG550-1 Sniper,wpn_sig550_sniper,5.56x45,4,2,2
+Veteran,Sniper Rifle,SKS Molot,wpn_sks_molot,7.62x39,5,2,2
+Veteran,Sniper Rifle,SV98 (custom),wpn_sv98_custom,7.62x54,5,2,2
+Veteran,Sniper Rifle,SVDS,wpn_svds,7.62x54,5,2,2
+Veteran,Sniper Rifle,VSS Vintorez,wpn_vintorez,9x39,6,2,2
+Veteran,Sniper Rifle,VSS Vintorez 1PN93,wpn_vintorez_1pn93,9x39,6,2,2
+Veteran,Sniper Rifle,Gauss Rifle,wpn_gauss,gauss,7,2,2
+Veteran,Sniper Rifle,L96 AWSM,wpn_l96a1m,magnum_300,7,2,2
+Veteran,Sniper Rifle,VSS Vintorez (alternate),wpn_vintorez_alt,9x39,7,2,2
+Veteran,Sniper Rifle,Barrett M82,wpn_m82,12.7x55,8,2,2
+Veteran,Sniper Rifle,"Barrett M98B ""Bravo""",wpn_m98b,magnum_300,8,2,2
+Veteran,Sniper Rifle,"FN SCAR-H ""Tactical""",wpn_scar_siber_m1,7.62x51,8,3,3
+Veteran,Sniper Rifle,"FN SCAR-H ""Expert Operator""",wpn_scar_siber_m2,7.62x51,9,3,3
+Veteran,Sniper Rifle,SR-25,wpn_sr25,7.62x51,9,3,3
+Veteran,Sniper Rifle,"SVDS ""Retribution""",wpn_svds_pmc,7.62x54,9,3,3
+Veteran,Sniper Rifle,Sako TRG-42,wpn_trg,338_federal,10,3,3
+Veteran,Sniper Rifle,Walther WA 2000,wpn_wa2000,7.62x51,10,3,3
